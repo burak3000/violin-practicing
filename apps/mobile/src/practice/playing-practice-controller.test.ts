@@ -191,7 +191,7 @@ describe('PlayingPracticeController: start()', () => {
       targetNoteLabel: 'G3',
       liveFeedbackText: '',
       dwellFraction: 0,
-      showGiveUpButton: true,
+      showGiveUpButton: false,
       showSkipDrillButton: false,
       banner: undefined,
     });
@@ -284,7 +284,7 @@ describe('PlayingPracticeController: give-up hands off to Drilling', () => {
       liveFeedbackText: '',
       dwellFraction: 0,
       showGiveUpButton: false,
-      showSkipDrillButton: true,
+      showSkipDrillButton: false,
       banner: undefined,
       // The target as it would be drawn on a staff (open G, no upcoming preview in Playing Practice).
       staffNotes: [{ spelling: { letter: 'G', accidental: 0, octave: 3 }, role: 'target' }],
@@ -502,7 +502,7 @@ describe('PlayingPracticeController: give-up -> Drilling -> mastery -> resume (i
       mode: 'drilling',
       targetNoteLabel: 'G3',
       progressText: 'Drilling: 0 of 3 correct in a row · attempt 1 of 12',
-      showSkipDrillButton: true,
+      showSkipDrillButton: false,
       showGiveUpButton: false,
     });
 
@@ -587,81 +587,32 @@ describe('PlayingPracticeController: give-up -> Drilling -> mastery -> resume (i
     expect(state).toEqual({ phase: 'session', session: { kind: 'complete' } });
   });
 });
-
-describe('PlayingPracticeController: repeated timeout hits the attempt cap ("Moving on") (integration)', () => {
-  it('failing every drill rep via timeout up to maxAttempts shows a neutral "Moving on" banner, then resumes Playing Practice at the note after the failed one', () => {
-    const reference = generatePlayingPracticeSequence({
-      strings: ['G', 'D'],
-      patternType: 'open-strings',
-    });
-    expect(reference.map((n) => n.note.label)).toEqual(['G3', 'D4']);
-
+describe('PlayingPracticeController: never moves on until the note is played correctly', () => {
+  it('stays on the same target forever with no signal or a wrong note, and offers no skip control', () => {
     const controller = new PlayingPracticeController();
     controller.setStringSelected('A', false);
     controller.setStringSelected('E', false);
-    controller.setPatternType('open-strings'); // G,D open-strings-only => [G3, D4]
+    controller.setPatternType('open-strings');
     controller.start();
 
-    // Fail note 1 (G3) via the real, visible Playing Practice give-up
-    // button -> enters Drilling. This first give-up doesn't count toward
-    // DrillingMachine's own attemptsUsed (a fresh DrillingMachine starts at
-    // 0), and it can never itself trigger a drill-ending banner (the
-    // session was 'playing-practice' before it, not 'drilling') -- see
-    // giveUp()'s own doc comment for why its performance.now() timestamp
-    // domain matters starting this phase.
-    controller.giveUp();
-    let state = controller.getViewState();
-    expectActiveSession(state);
-    expect(state.session).toMatchObject({ mode: 'drilling', targetNoteLabel: 'G3' });
-
     let t = 0;
-    function timeOutOneAttempt(): void {
-      // No signal for the whole attempt -- DEFAULT_ATTEMPT_TIMEOUT_MS
-      // (10s) elapses with the clock still running regardless of signal
-      // quality (see packages/core/CLAUDE.md's "Practice attempt
-      // tracking" section), so this reliably fails every rep without ever
-      // succeeding. Every failure here goes through handleAnalysisFrame
-      // (not giveUp()), so the timestamp domain is the same synthetic `t`
-      // throughout -- exactly how a real stuck drilling rep recovers in
-      // production (the manual give-up button is hidden while drilling).
+    for (let i = 0; i < 20; i++) {
+      // 20 x 10.05 s of silence: far beyond any old timeout.
       controller.handleAnalysisFrame(unvoiced, analyzeTunerReading(unvoiced), t);
       t += 10_050;
-      controller.handleAnalysisFrame(unvoiced, analyzeTunerReading(unvoiced), t);
+      const wrong = voiced(500);
+      controller.handleAnalysisFrame(wrong, analyzeTunerReading(wrong), t);
       t += 50;
     }
-
-    // Default maxAttempts is 12 -- 11 timeouts stay in the 'continue' zone
-    // (no banner, consecutiveCorrect reset to 0 each time), and the 12th
-    // hits the cap.
-    for (let i = 0; i < 11; i++) {
-      timeOutOneAttempt();
-      state = controller.getViewState();
-      expectActiveSession(state);
-      expect(state.session.banner).toBeUndefined();
-    }
-
-    timeOutOneAttempt();
-    state = controller.getViewState();
-    expectActiveSession(state);
-    expect(state.session).toMatchObject({
-      mode: 'drilling', // cached/stale during the pause, same as the mastery case above
-      banner: { text: 'Moving on', tone: 'neutral' },
-    });
-
-    // Advancing past the pause (same handleAnalysisFrame timestamp domain
-    // throughout) reveals Playing Practice resumed at D4 (resumeAtIndex =
-    // 0 + 1 = 1) -- capping isn't unrecoverable, per drilling.ts's
-    // documented resume-point policy.
-    t += 720;
-    const secondReading = voiced(reference[1]!.frequencyHz);
-    controller.handleAnalysisFrame(secondReading, analyzeTunerReading(secondReading), t);
-    state = controller.getViewState();
+    const state = controller.getViewState();
     expectActiveSession(state);
     expect(state.session).toMatchObject({
       mode: 'playing-practice',
-      targetNoteLabel: 'D4',
-      banner: undefined,
+      targetNoteLabel: 'G3',
+      showGiveUpButton: false,
+      showSkipDrillButton: false,
     });
+    expect(state.session.banner).toBeUndefined();
   });
 });
 

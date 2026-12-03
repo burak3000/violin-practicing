@@ -45,6 +45,8 @@ export interface BuildPieceOptions {
   readonly meterChanges?: readonly { at: number; meter: AbcMeter }[];
   /** End of the piece; default: the end of the last note. */
   readonly totalWhole?: number;
+  /** Slurs between practice-note indices (default none). */
+  readonly slurs?: readonly { readonly from: number; readonly to: number }[];
 }
 
 export const QUARTER_AT_60: AbcTempoMark = { beatLengthWhole: 0.25, bpm: 60, text: undefined };
@@ -181,6 +183,7 @@ export function buildTestPiece(
     barCount: barStartsWhole.length,
     barStartsWhole,
     keyAtStart: NO_KEY_OFFSETS,
+    slurs: options.slurs ?? [],
   };
 }
 

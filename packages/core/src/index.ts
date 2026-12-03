@@ -58,12 +58,7 @@ export type { NoteLetter, NoteSpelling } from './notation/note-spelling.js';
 export { STAFF_GLYPHS } from './notation/staff-glyphs.js';
 export type { StaffGlyph, StaffGlyphName } from './notation/staff-glyphs.js';
 export { layoutStaff, sizeStaff, staffPosition } from './notation/staff-layout.js';
-export {
-  describeFinger,
-  fingerMarkFor,
-  fingerMarksOf,
-  suggestFinger,
-} from './notation/fingering.js';
+export { describeFinger, fingerMarkFor, fingerMarksOf } from './notation/fingering.js';
 export type { FingerMark } from './notation/fingering.js';
 export type {
   StaffLayout,
@@ -98,6 +93,7 @@ export type {
   AbcPiece,
   AbcRestElement,
   AbcScoreElement,
+  AbcSlur,
   AbcTempoElement,
   AbcTempoMark,
   AbcTuplet,
@@ -141,6 +137,12 @@ export type {
   SmoothedTunerReading,
   TunerDisplaySmootherConfig,
 } from './tuner/tuner-display-smoother.js';
+
+// Display-only dropout hold for the raw per-hop reading shown on practice screens
+export {
+  DEFAULT_READING_DROPOUT_HOLD_MS,
+  ReadingDropoutHold,
+} from './tuner/reading-dropout-hold.js';
 
 // Playing Practice state machine
 export { PlayingPracticeMachine } from './practice/playing-practice.js';

@@ -104,6 +104,8 @@ export interface BuildPieceOptions {
   readonly totalWhole?: number;
   /** Report the meter as assumed (the file gave none), as the parser does without an `M:` line. Default false. */
   readonly meterAssumed?: boolean;
+  /** Slurs between practice-note indices (default none). */
+  readonly slurs?: readonly { readonly from: number; readonly to: number }[];
 }
 
 export function buildPiece(spec: string, options: BuildPieceOptions = {}): AbcPiece {
@@ -252,5 +254,6 @@ export function buildPiece(spec: string, options: BuildPieceOptions = {}): AbcPi
     barCount,
     barStartsWhole: starts,
     keyAtStart: startOffsets,
+    slurs: options.slurs ?? [],
   };
 }

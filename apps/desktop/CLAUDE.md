@@ -281,6 +281,8 @@ explicitly on every non-actively-capturing state (`idle`, `starting`,
 argument, so a restart is guaranteed to start the display from a clean
 slate regardless of exactly how much wall-clock time elapsed.
 
+**Dropout hold (added after the first real use):** the tuner flashed "No signal" between readings of the same note when switching modes. The root cause was not confirmed (no hardware here; the display and capture code showed nothing mode-dependent), so the display now tolerates short dropouts: `TunerDisplaySmoother`'s `dropoutHoldMs` (core, default 0; this app passes `TUNER_DROPOUT_HOLD_MS` = 200) keeps the last reading and its smoothing window through a no-signal/unclear stretch of up to 200 ms from the last real reading. Practice scoring uses the raw readings and is unaffected. If flicker persists, open the Debug panel and compare Raw vs Smoothed to see whether the detector itself is dropping out.
+
 ### Verification specific to this phase
 
 - All of Phase 3/4's own verification still applies unchanged (this phase
@@ -507,7 +509,7 @@ A **Drill missed notes** checkbox (`#drilling-checkbox`, default on, not persist
 
 ## ABC finger numbers (added after the Csardas example)
 
-A **Show finger numbers** checkbox (`#fingers-checkbox`, in the note-display bar, shown on the ABC tab only, default on, not persisted) applies to both styles and **takes effect at once, mid-session included** (`AbcPracticeUi.setFingersEnabled` -> `PracticeSessionView.setFingersEnabled` / `PlayAlongView.setFingersEnabled`; the attempt in progress is untouched). When on: the score draws a digit over each note (`ScoreView.setFingers`, grey for a suggestion, black for a number the file wrote; the note's state colour wins), and the Letters display shows a line under the big note name (`#abc-finger` in Wait for me, `#pa-finger` in the play-along; "Finger 2" / "Open string", grey italic for a suggestion). The line is hidden while the score is showing, since the digits are on it. The numbers, the first-position suggestion and their limits are `packages/core`'s (see its "Finger numbers"). Wired through `PracticeSessionView.begin(..., { fingers })` and `PlayAlongView.begin(..., { fingers })`. **Verified** in a browser DOM (import, both styles, Letters and Staff, off). **Not verified:** the packaged app, and whether the suggestions match what a teacher would write for a given piece.
+A **Show finger numbers** checkbox (`#fingers-checkbox`, in the note-display bar, shown on the ABC tab only, default on, not persisted) applies to both styles and **takes effect at once, mid-session included** (`AbcPracticeUi.setFingersEnabled` -> `PracticeSessionView.setFingersEnabled` / `PlayAlongView.setFingersEnabled`; the attempt in progress is untouched). When on: the score draws a digit over each note (`ScoreView.setFingers`, only for notes the file marks; the note's state colour wins), and the Letters display shows a line under the big note name (`#abc-finger` in Wait for me, `#pa-finger` in the play-along; "Finger 2" / "Open string"; empty when the file marks no finger for that note). The line is hidden while the score is showing, since the digits are on it. The numbers come only from the file; the parsing is `packages/core`'s (see its "Finger numbers"). Wired through `PracticeSessionView.begin(..., { fingers })` and `PlayAlongView.begin(..., { fingers })`. **Verified** in a browser DOM (import, both styles, Letters and Staff, off). **Not verified:** the packaged app.
 
 ## DSP binding decision: TypeScript port, not WASM or a Node addon
 
@@ -667,3 +669,7 @@ Run from this directory, or as `pnpm --filter @violin/desktop <script>` from the
 ## Code navigation: CodeGraph
 
 This repo has a CodeGraph index at `../../.codegraph/` (see root `CLAUDE.md`). Reach for `codegraph_explore` / `codegraph explore` before grep/find when tracing how `AudioCaptureController` wires into `PitchProcessor` (they don't share a normal import graph — only `worklet-messages.ts`'s types and the `port.postMessage`/`port.onmessage` boundary connect them), or how a hop's data flows `HopBuffer.push` -> `PitchAnalysisPipeline.analyzeFrame` -> `WorkletAnalysisMessage` -> `analyzeTunerReading`.
+
+## No moving on (decision: 2026-11-16)
+
+At the user's request, a note is **never** skipped: `PracticeSessionView` builds every `PracticeAttemptTracker` with `timeoutMs: Number.POSITIVE_INFINITY` and keeps both "Having trouble? Skip this note" and "Skip this drill" hidden, so only playing the target correctly advances. Because failure can now never happen, Drilling is unreachable from the UI (its code and the "Moving on" banner stay, unused). `packages/core` is unchanged (the timeout/`giveUp()` remain available and tested). The timed play-along is unaffected: it advances on the beat by design.
