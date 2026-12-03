@@ -1,0 +1,73 @@
+X:1
+T:S-01 Shift 1st to 3rd with the 1st finger - every string (lift, slide, drop)
+M:4/4
+L:1/4
+Q:1/4=48
+N:Per string, two bars. Bar 1: the 1st and 3rd finger in 1st position -- the 3rd finger names the target pitch (G string A-C, D string E-G, A string B-D, E string F#-A). Bar 2: the 1st finger slides up to that same pitch in 3rd position (slurred), then comes back down.
+N:Lift = release the pressure of the finger and the thumb; slide = finger and thumb travel together, lightly, listening for the target; drop = press on arrival. Start the slide during the note before the shift, so you arrive exactly on the beat (use Play along).
+K:G
+!1!A, !3!C !1!A, !3!C | (!1!A, !1!C) (!1!A, !1!C) |
+!1!E !3!G !1!E !3!G | (!1!E !1!G) (!1!E !1!G) |
+!1!B !3!d !1!B !3!d | (!1!B !1!d) (!1!B !1!d) |
+!1!f !3!a !1!f !3!a | (!1!f !1!a) (!1!f !1!a) |]
+
+X:2
+T:S-02 Same-finger shifts with fingers 2 and 3 - 1st to 3rd position
+M:4/4
+L:1/4
+Q:1/4=48
+N:One bar per string and finger: the finger plays its note in 1st position, slides up to its note in 3rd position (slurred), comes back, and again. Fingers 2 first, then 3, on G D A E strings.
+N:Check: the 2nd finger on the D string (F#) shifts to A, the same pitch as the open A string. Keep the finger shape (no collapsing knuckle) and let the thumb travel with the hand.
+K:G
+(!2!B, !2!D) (!2!B, !2!D) | (!2!F !2!A) (!2!F !2!A) |
+(!2!c !2!e) (!2!c !2!e) | (!2!g !2!b) (!2!g !2!b) |
+(!3!C !3!E) (!3!C !3!E) | (!3!G !3!B) (!3!G !3!B) |
+(!3!d !3!f) (!3!d !3!f) | (!3!a !3!c') (!3!a !3!c') |]
+
+X:3
+T:S-03 Position ladder with the 1st finger - A and E strings, D major
+M:4/4
+L:1/4
+Q:1/4=48
+N:One bar per position, 1st finger only: home note in 1st position, shift up to 2nd / 3rd / 4th / 5th position (slurred), come back to the home note on a new bow, then rest. A string B to C#, D, E, F#; E string F# to G, A, B, C#.
+N:Listen for each landing before you drop the finger. Relate each pitch to its letter name, not to the finger number: the same note has a different fingering in each position.
+K:D
+(!1!B !1!c) !1!B z | (!1!B !1!d) !1!B z |
+(!1!B !1!e) !1!B z | (!1!B !1!f) !1!B z |
+(!1!f !1!g) !1!f z | (!1!f !1!a) !1!f z |
+(!1!f !1!b) !1!f z | (!1!f !1!c') !1!f z |]
+
+X:4
+T:S-04 Scale-like shifts, the 1st finger as a guide - A and E strings, D major
+M:4/4
+L:1/4
+Q:1/4=52
+N:A string: open A, B, C#, then the 1st finger goes up to D in 3rd position (a guide note leading to E) and the scale continues E F# G; back down the same way. Then the same on the E string (E F# G | A B C# D).
+N:Do not think of a "shift": think note to note (Fischer). The 1st finger arrives on the new note, the hand follows, and the other fingers fall into place around it.
+K:D
+!0!A !1!B (!2!c !1!d) | !2!e !3!f !4!g !3!f |
+!2!e (!1!d !2!c) !1!B | !0!A4 |
+!0!e !1!f (!2!g !1!a) | !2!b !3!c' !4!d' !3!c' |
+!2!b (!1!a !2!g) !1!f | !0!e4 |]
+
+X:5
+T:S-05 Twinkle Twinkle - 1st position version (A and E strings)
+M:4/4
+L:1/8
+Q:1/4=72
+N:Play this first and memorize the sound; then play S-06, the same pitches entirely in 3rd position. Open E for the E.
+K:D
+!3!d2 !3!d2 !3!a2 !3!a2 | !4!b2 !4!b2 !3!a4 | !2!g2 !2!g2 !1!f2 !1!f2 | !0!e2 !0!e2 !3!d4 |
+!3!a2 !3!a2 !2!g2 !2!g2 | !1!f2 !1!f2 !0!e4 | !3!a2 !3!a2 !2!g2 !2!g2 | !1!f2 !1!f2 !0!e4 |
+!3!d2 !3!d2 !3!a2 !3!a2 | !4!b2 !4!b2 !3!a4 | !2!g2 !2!g2 !1!f2 !1!f2 | !0!e2 !0!e2 !3!d4 |]
+
+X:6
+T:S-06 Twinkle Twinkle - same tune in 3rd position
+M:4/4
+L:1/8
+Q:1/4=72
+N:Identical pitches to S-05; only the fingering changes (D F# G E on the A string with fingers 1 3 4 2, then A B with finger 1 and 2 on the E string). Hear the tune before you play it.
+K:D
+!1!d2 !1!d2 !1!a2 !1!a2 | !2!b2 !2!b2 !1!a4 | !4!g2 !4!g2 !3!f2 !3!f2 | !2!e2 !2!e2 !1!d4 |
+!1!a2 !1!a2 !4!g2 !4!g2 | !3!f2 !3!f2 !2!e4 | !1!a2 !1!a2 !4!g2 !4!g2 | !3!f2 !3!f2 !2!e4 |
+!1!d2 !1!d2 !1!a2 !1!a2 | !2!b2 !2!b2 !1!a4 | !4!g2 !4!g2 !3!f2 !3!f2 | !2!e2 !2!e2 !1!d4 |]

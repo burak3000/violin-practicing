@@ -1,0 +1,68 @@
+X:1
+T:P2-01 Finger blocks - D major, G D A strings
+M:4/4
+L:1/4
+Q:1/4=56
+N:2nd position, D major. Fingers per string -- G: B C# D E | D: F# G A B | A: C# D E F#.
+N:In 2nd position the first finger sits one step above where it is in 1st position: it plays the note the 2nd finger played in 1st position.
+N:The E-string block (G A B C#) needs a stretched 4th finger and is left for later.
+K:D
+!1!B, !2!C !3!D !4!E | !3!D !2!C !1!B, z |
+!1!F !2!G !3!A !4!B | !3!A !2!G !1!F z |
+!1!c !2!d !3!e !4!f | !3!e !2!d !1!c2 |]
+
+X:2
+T:P2-02 Finger blocks - G major, G D E strings
+M:4/4
+L:1/4
+Q:1/4=56
+N:2nd position, G major. Fingers per string -- G: B C D E | D: F# G A B | E: G A B C.
+N:The A-string block (C D E F#) needs a stretched 4th finger and is skipped here; practise it once the others feel easy.
+K:G
+!1!B, !2!C !3!D !4!E | !3!D !2!C !1!B, z |
+!1!F !2!G !3!A !4!B | !3!A !2!G !1!F z |
+!1!g !2!a !3!b !4!c' | !3!b !2!a !1!g2 |]
+
+X:3
+T:P2-03 D major scale in 2nd position - G D A strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:2nd position, D major, G-D-A strings: the whole scale without leaving the position, up and back down.
+N:B3 to F#5 without leaving 2nd position. Check each string against the one in P2-01.
+K:D
+!1!B, !2!C !3!D !4!E | !1!F !2!G !3!A !4!B | !1!c !2!d !3!e !4!f | !3!e !2!d !1!c !4!B |
+!3!A !2!G !1!F !4!E | !3!D !2!C !1!B,2 |]
+
+X:4
+T:P2-04 Anchored fingers and skips - A string, D major
+M:4/4
+L:1/4
+Q:1/4=56
+N:2nd position, A string, D major: C# D E F# (fingers 1 2 3 4).
+N:Four patterns, two bars each: all intervals (1-3-2-4-3-1-4-2), first finger anchored, fourth finger anchored, then the paired skips 1-3 and 2-4. Keep the fingers you are not using hovering just above the string, shaped as they are on it.
+K:D
+!1!c !3!e !2!d !4!f | !3!e !1!c !4!f !2!d |
+!1!c !2!d !1!c !3!e | !1!c !4!f !1!c z |
+!4!f !3!e !4!f !2!d | !4!f !1!c !4!f z |
+!1!c !3!e !1!c !3!e | !2!d !4!f !2!d !4!f |]
+
+X:5
+T:P2-05 Ode to Joy in 2nd position
+M:4/4
+L:1/8
+Q:1/4=72
+N:Same pitches as P1-08 (G4-D5) but all played in 2nd position: B on the D string with the 4th finger, C and D on the A string with fingers 1 and 2.
+K:G
+!4!B2 !4!B2 !1!c2 !2!d2 | !2!d2 !1!c2 !4!B2 !3!A2 | !2!G2 !2!G2 !3!A2 !4!B2 | !4!B3!3!A !3!A4 |
+!4!B2 !4!B2 !1!c2 !2!d2 | !2!d2 !1!c2 !4!B2 !3!A2 | !2!G2 !2!G2 !3!A2 !4!B2 | !3!A3!2!G !2!G4 |]
+
+X:6
+T:P2-06 Finger drops, neighbouring pairs - A string, D major
+M:4/4
+L:1/8
+Q:1/4=54
+N:2nd position, A string, D major: C# D E F# (fingers 1 2 3 4).
+N:Finger drops: fingers 1-2, then 2-3, then 3-4 alternate, one bar each. Keep the finger action in the base joints (the hand stays still), keep the fingers close to the string and the same shape when lifted, and use only the pressure that keeps the note clear. The last bar runs 1-2-3-4-3-2-1 with a rest to let go of any tension.
+K:D
+!1!c!2!d !1!c!2!d !1!c!2!d !1!c!2!d | !2!d!3!e !2!d!3!e !2!d!3!e !2!d!3!e | !3!e!4!f !3!e!4!f !3!e!4!f !3!e!4!f | !1!c!2!d !3!e!4!f !3!e!2!d !1!cz |]

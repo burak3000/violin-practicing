@@ -1,0 +1,81 @@
+X:1
+T:P4-01 Finger blocks on every string - D major
+M:4/4
+L:1/4
+Q:1/4=56
+N:4th position, D major. Fingers per string -- G: D E F# G | D: A B C# D | A: E F# G A | E: B C# D E.
+N:In 4th position the first finger plays the note of the open string above it (G-string D = open D) and the 4th finger plays an octave above its own open string.
+K:D
+!1!D !2!E !3!F !4!G | !3!F !2!E !1!D z |
+!1!A !2!B !3!c !4!d | !3!c !2!B !1!A z |
+!1!e !2!f !3!g !4!a | !3!g !2!f !1!e z |
+!1!b !2!c' !3!d' !4!e' | !3!d' !2!c' !1!b2 |]
+
+X:2
+T:P4-02 Finger blocks on every string - C major
+M:4/4
+L:1/4
+Q:1/4=56
+N:4th position, C major. Fingers per string -- G: D E F G | D: A B C D | A: E F G A | E: B C D E.
+K:C
+!1!D !2!E !3!F !4!G | !3!F !2!E !1!D z |
+!1!A !2!B !3!c !4!d | !3!c !2!B !1!A z |
+!1!e !2!f !3!g !4!a | !3!g !2!f !1!e z |
+!1!b !2!c' !3!d' !4!e' | !3!d' !2!c' !1!b2 |]
+
+X:3
+T:P4-03 D major scale in 4th position - all four strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:4th position, D major, G-D-A-E strings: the whole scale without leaving the position, up and back down.
+N:D4 to E6 without leaving 4th position.
+K:D
+!1!D !2!E !3!F !4!G | !1!A !2!B !3!c !4!d | !1!e !2!f !3!g !4!a | !1!b !2!c' !3!d' !4!e' |
+!3!d' !2!c' !1!b !4!a | !3!g !2!f !1!e !4!d | !3!c !2!B !1!A !4!G | !3!F !2!E !1!D2 |]
+
+X:4
+T:P4-04 Landmark checks in 4th position
+M:4/4
+L:1/4
+Q:1/4=50
+N:First three bars: the 1st finger in 4th position equals the open string above it (D4 on the G string, A4 on the D string, E5 on the A string).
+N:Last four bars: the 4th finger is an exact octave above its own open string (G3-G4, D4-D5, A4-A5, E5-E6). The app only hears the pitch.
+K:C
+!1!D z !0!D z | !1!A z !0!A z |
+!1!e z !0!e z | !0!G, z !4!G z |
+!0!D z !4!d z | !0!A z !4!a z |
+!0!e z !4!e' z |]
+
+X:5
+T:P4-05 Anchored fingers and skips - A string, D major
+M:4/4
+L:1/4
+Q:1/4=56
+N:4th position, A string, D major: E F# G A (fingers 1 2 3 4).
+N:Four patterns, two bars each: all intervals (1-3-2-4-3-1-4-2), first finger anchored, fourth finger anchored, then the paired skips 1-3 and 2-4. Keep the fingers you are not using hovering just above the string, shaped as they are on it.
+K:D
+!1!e !3!g !2!f !4!a | !3!g !1!e !4!a !2!f |
+!1!e !2!f !1!e !3!g | !1!e !4!a !1!e z |
+!4!a !3!g !4!a !2!f | !4!a !1!e !4!a z |
+!1!e !3!g !1!e !3!g | !2!f !4!a !2!f !4!a |]
+
+X:6
+T:P4-06 Ode to Joy in 4th position
+M:4/4
+L:1/8
+Q:1/4=72
+N:A major, A5-E6: A with the 4th finger on the A string, then B C# D E with fingers 1-4 on the E string.
+K:A
+!2!c'2 !2!c'2 !3!d'2 !4!e'2 | !4!e'2 !3!d'2 !2!c'2 !1!b2 | !4!a2 !4!a2 !1!b2 !2!c'2 | !2!c'3!1!b !1!b4 |
+!2!c'2 !2!c'2 !3!d'2 !4!e'2 | !4!e'2 !3!d'2 !2!c'2 !1!b2 | !4!a2 !4!a2 !1!b2 !2!c'2 | !1!b3!4!a !4!a4 |]
+
+X:7
+T:P4-07 Finger drops, neighbouring pairs - A string, D major
+M:4/4
+L:1/8
+Q:1/4=54
+N:4th position, A string, D major: E F# G A (fingers 1 2 3 4).
+N:Finger drops: fingers 1-2, then 2-3, then 3-4 alternate, one bar each. Keep the finger action in the base joints (the hand stays still), keep the fingers close to the string and the same shape when lifted, and use only the pressure that keeps the note clear. The last bar runs 1-2-3-4-3-2-1 with a rest to let go of any tension.
+K:D
+!1!e!2!f !1!e!2!f !1!e!2!f !1!e!2!f | !2!f!3!g !2!f!3!g !2!f!3!g !2!f!3!g | !3!g!4!a !3!g!4!a !3!g!4!a !3!g!4!a | !1!e!2!f !3!g!4!a !3!g!2!f !1!ez |]
