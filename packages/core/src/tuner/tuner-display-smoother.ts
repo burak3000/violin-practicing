@@ -163,6 +163,16 @@ export interface TunerDisplaySmootherConfig {
   readonly transitionThresholdCents?: number;
   /** Tolerance band used to compute the smoothed reading's `inTune` flag -- same meaning as `ScoringConfig.inTuneCentsTolerance`. Default `DEFAULT_IN_TUNE_CENTS_TOLERANCE` (25). */
   readonly inTuneCentsTolerance?: number;
+  /**
+   * How long a `'no-signal'`/`'unclear'` input may interrupt a note before the
+   * display lets go of it. Within this many ms of the last real reading, a
+   * dropout keeps showing that reading (and keeps its smoothing window), so a
+   * one-hop detector hiccup does not flash "No signal" between two readings of
+   * the same note. A dropout that lasts longer passes through and clears the
+   * window exactly as before. Default 0 (no hold: every dropout passes through
+   * at once).
+   */
+  readonly dropoutHoldMs?: number;
 }
 
 /**
@@ -203,10 +213,13 @@ export class TunerDisplaySmoother {
   private readonly windowMs: number;
   private readonly transitionThresholdCents: number;
   private readonly inTuneCentsTolerance: number;
+  private readonly dropoutHoldMs: number;
 
   private samples: Sample[] = [];
   private lastOutputMidi: number | undefined;
   private lastTimestampMs: number | undefined;
+  private lastReadingTimestampMs: number | undefined;
+  private lastOutput: SmoothedTunerReading | undefined;
 
   constructor(config: TunerDisplaySmootherConfig = {}) {
     this.a4Hz = config.a4Hz ?? DEFAULT_A4_HZ;
@@ -214,6 +227,7 @@ export class TunerDisplaySmoother {
     this.transitionThresholdCents =
       config.transitionThresholdCents ?? DEFAULT_TUNER_TRANSITION_THRESHOLD_CENTS;
     this.inTuneCentsTolerance = config.inTuneCentsTolerance ?? DEFAULT_IN_TUNE_CENTS_TOLERANCE;
+    this.dropoutHoldMs = config.dropoutHoldMs ?? 0;
   }
 
   /** Discards all internal history. Safe to call at any time, including mid-stream. */
@@ -221,10 +235,23 @@ export class TunerDisplaySmoother {
     this.samples = [];
     this.lastOutputMidi = undefined;
     this.lastTimestampMs = undefined;
+    this.lastReadingTimestampMs = undefined;
+    this.lastOutput = undefined;
   }
 
   update(reading: FingerTunerReading, timestampMs: number): SmoothedTunerReading {
     if (reading.status !== 'reading') {
+      // A dropout shorter than `dropoutHoldMs` keeps the last reading on
+      // screen (window untouched), so a one-hop detector hiccup does not
+      // flash "No signal" between two readings of the same note.
+      if (
+        this.lastOutput !== undefined &&
+        this.lastReadingTimestampMs !== undefined &&
+        timestampMs >= this.lastReadingTimestampMs &&
+        timestampMs - this.lastReadingTimestampMs <= this.dropoutHoldMs
+      ) {
+        return this.lastOutput;
+      }
       // Never smooth garbage into a fake reading -- pass the drop-out
       // through immediately, and clear the window so the next real
       // reading starts fresh rather than being pulled toward pre-dropout
@@ -244,6 +271,7 @@ export class TunerDisplaySmoother {
       this.lastOutputMidi = undefined;
     }
     this.lastTimestampMs = timestampMs;
+    this.lastReadingTimestampMs = timestampMs;
 
     const midiFloat = frequencyHzToMidi(reading.frequencyHz, this.a4Hz);
 
@@ -268,12 +296,14 @@ export class TunerDisplaySmoother {
 
     const nearestMidi = Math.round(smoothedMidi);
     const cents = (smoothedMidi - nearestMidi) * 100;
-    return {
+    const output: SmoothedTunerReading = {
       status: 'reading',
       note: midiNumberToNoteName(nearestMidi),
       cents,
       inTune: isWithinTolerance(cents, { inTuneCentsTolerance: this.inTuneCentsTolerance }),
       frequencyHz: midiToFrequencyHz(smoothedMidi, this.a4Hz),
     };
+    this.lastOutput = output;
+    return output;
   }
 }

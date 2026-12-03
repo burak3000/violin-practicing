@@ -67,6 +67,7 @@ import {
   type AbcTuplet,
   type AbcVoiceScore,
   type KeyOffsets,
+  type AbcSlur,
 } from './abc-score.js';
 
 /** `!3!`-style fingering decoration: the digit 0 (open string) to 4, else `undefined` (every other decoration). */
@@ -507,7 +508,11 @@ function combinePieces(pieces: readonly Piece[]): {
  * bars (a bar line only closes a bar if music came since the last one), and
  * notes a leading partial bar as a pickup.
  */
-function buildVoiceScore(events: readonly ParsedEvent[], meterAtStart: AbcMeter): AbcVoiceScore {
+function buildVoiceScore(
+  events: readonly ParsedEvent[],
+  meterAtStart: AbcMeter,
+  slurs: readonly AbcSlur[],
+): AbcVoiceScore {
   const elements: AbcScoreElement[] = [];
   const barStarts: number[] = [0];
   let position = 0;
@@ -603,6 +608,7 @@ function buildVoiceScore(events: readonly ParsedEvent[], meterAtStart: AbcMeter)
     barCount,
     barStartsWhole: barStarts.slice(0, barCount),
     pickupWhole,
+    slurs,
   };
 }
 
@@ -692,6 +698,12 @@ interface VoiceState {
   readonly spellings: NoteSpelling[];
   /** Parallel to `notes`: the finger decoration written for each note, if any. */
   readonly fingers: (number | undefined)[];
+  /** `(` marks read but not yet attached to a note: the next note that starts opens that many slurs. */
+  pendingSlurOpens: number;
+  /** Indices of the notes that opened a slur still waiting for its `)`, innermost last. */
+  readonly openSlurs: number[];
+  /** Finished slurs between practice notes, in the order they closed. */
+  readonly slurs: AbcSlur[];
   /** Notes, rests, bar lines and key/meter/tempo changes in playing order (header events are added at the end, in `finish`). */
   readonly events: ParsedEvent[];
   /** The latest written part of a note or rest -- for a tied note only its last part: broken rhythm (`A>B` lengthens A and shortens B) dots that part, not the whole tie. */
@@ -849,6 +861,9 @@ class TuneParser {
         notes: [],
         spellings: [],
         fingers: [],
+        pendingSlurOpens: 0,
+        openSlurs: [],
+        slurs: [],
         events: [],
         lastPiece: undefined,
         lastNoteEvent: undefined,
@@ -1161,9 +1176,20 @@ class TuneParser {
     voice.notes.push(note.midi);
     voice.spellings.push({ letter: note.letter, accidental: note.offset, octave: note.octave });
     voice.fingers.push(note.finger);
+    for (; voice.pendingSlurOpens > 0; voice.pendingSlurOpens -= 1) {
+      voice.openSlurs.push(event.noteIndex);
+    }
     voice.last = note;
     voice.lastNoteEvent = event;
     voice.lastPiece = piece;
+  }
+
+  /** `)`: closes the innermost open slur on the note written just before. A `)` with nothing open, before any note, or on the same note the slur opened on is ignored. */
+  private closeSlur(voice: VoiceState): void {
+    const from = voice.openSlurs.pop();
+    const to = voice.notes.length - 1;
+    if (from === undefined || to <= from) return;
+    voice.slurs.push({ from, to });
   }
 
   private note(s: string, token: NoteToken): number {
@@ -1352,6 +1378,10 @@ class TuneParser {
       }
       if (ch === '(') {
         i += 1;
+        if (!isDigit(s[i])) {
+          // A slur opens on the next note that starts.
+          this.currentVoice().pendingSlurOpens += 1;
+        }
         if (isDigit(s[i])) {
           // Tuplet marker `(3`, `(3:2`, `(3:2:3` -- not a slur.
           const numbers: Array<number | undefined> = [undefined, undefined, undefined];
@@ -1371,7 +1401,12 @@ class TuneParser {
         }
         continue;
       }
-      if (ch === ')' || ch === '*' || ch === '\\') {
+      if (ch === ')') {
+        this.closeSlur(this.currentVoice());
+        i += 1;
+        continue;
+      }
+      if (ch === '*' || ch === '\\') {
         i += 1;
         continue;
       }
@@ -1498,7 +1533,11 @@ class TuneParser {
     if (this.headerTempo) headerEvents.push({ type: 'tempo', mark: this.headerTempo });
     const meterAtStart = this.headerMeter ?? DEFAULT_METER;
     const scoreOf = (voice: VoiceState | undefined): AbcVoiceScore =>
-      buildVoiceScore([...headerEvents, ...(voice?.events ?? [])], meterAtStart);
+      buildVoiceScore(
+        [...headerEvents, ...(voice?.events ?? [])],
+        meterAtStart,
+        voice?.slurs ?? [],
+      );
 
     let voices: AbcVoice[] = [...this.voices.values()]
       .filter((v) => v.notes.length > 0)

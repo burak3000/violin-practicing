@@ -248,6 +248,7 @@ function buildPiece(
     barCount: voice.score.barCount,
     barStartsWhole: voice.score.barStartsWhole,
     keyAtStart: keyElement?.type === 'key' ? keyElement.offsets : NO_KEY_OFFSETS,
+    slurs: voice.score.slurs,
   };
 }
 

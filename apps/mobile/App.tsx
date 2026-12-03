@@ -3,6 +3,7 @@ import { AppState, ScrollView, StyleSheet, View, Pressable, Text } from 'react-n
 import { StatusBar } from 'expo-status-bar';
 import {
   analyzeTunerReading,
+  ReadingDropoutHold,
   TunerDisplaySmoother,
   type FingerTunerReading,
   type PitchReading,
@@ -155,6 +156,8 @@ export default function App() {
   // the-initial-state -- unlike `useRef(new TunerDisplaySmoother())`,
   // which would construct-and-discard a fresh instance on every render).
   const [smoother] = useState(() => new TunerDisplaySmoother());
+  // Display-only dropout hold for the practice tabs' "Hearing ..." line.
+  const [practiceDisplayHold] = useState(() => new ReadingDropoutHold());
   const [computeStats] = useState(() => new RollingStats());
 
   const [rawReading, setRawReading] = useState<FingerTunerReading>({ status: 'no-signal' });
@@ -274,9 +277,10 @@ export default function App() {
         // which mode tab is currently visible (see this file's own top
         // comment) -- mirrors apps/desktop/src/renderer.ts's identical
         // `playingPracticeUi.handleAnalysisFrame(...)` call exactly.
-        ppControllerRef.current?.handleAnalysisFrame(pitchReading, raw, timestampMs);
+        const displayRaw = practiceDisplayHold.update(raw, timestampMs);
+        ppControllerRef.current?.handleAnalysisFrame(pitchReading, displayRaw, timestampMs);
         // ABC Notation practice: the same hop, its own session.
-        abcControllerRef.current?.handleAnalysisFrame(pitchReading, raw, timestampMs);
+        abcControllerRef.current?.handleAnalysisFrame(pitchReading, displayRaw, timestampMs);
       },
     });
   }
@@ -294,10 +298,11 @@ export default function App() {
   useEffect(() => {
     if (captureState.status !== 'running') {
       smoother.reset();
+      practiceDisplayHold.reset();
       setRawReading({ status: 'no-signal' });
       setSmoothedReading({ status: 'no-signal' });
     }
-  }, [captureState.status, smoother]);
+  }, [captureState.status, smoother, practiceDisplayHold]);
 
   useEffect(() => {
     // Stop capture on unmount so a hot-reload / screen change doesn't

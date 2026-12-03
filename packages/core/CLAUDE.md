@@ -855,6 +855,33 @@ takes the note's state colour); it needs no horizontal room, so spacing and
 says which note `targetLabel` names, so the Letters display can show its finger.
 Tests: `notation/fingering.test.ts` (16).
 
+## Slurs (legato), added after the Gypsy Rondo transcription
+
+The parser used to read `(` `)` and throw them away, and the score drew nothing for them, so a slurred
+file looked unslurred in the app. Slurs are now notation only (nothing in the timing, scoring or practice
+notes depends on them):
+
+- **Parser.** `(` (not followed by a digit, which is a tuplet) is held as a pending open and attaches to the
+  _next note that starts_; `)` closes the innermost open slur on the note written just before it. Nested slurs
+  pair innermost first. The result is `AbcVoiceScore.slurs` / `AbcPiece.slurs`: `{ from, to }` practice-note
+  indices (ties merged, `from < to`). A slur left unclosed, a `)` with nothing open, and a slur on a single
+  note are dropped silently, like before. Slurs are per voice. Not read: dotted slurs (`.(`), slurs written
+  inside a grace group (`{...}` is skipped whole).
+- **Layout.** `layoutScore` draws each slur as a filled crescent (`part: 'slur'`, a `path` primitive in the same
+  shape family as the tie, with no `noteIndex` so it stays ink-coloured whatever the notes' states). Side: the head
+  side when all the slur's stems agree (above stems-down notes, below stems-up notes), above when they mix. Ends:
+  just off the first and last head, or at the stem tip/beam when the stem is on the slur's side. The arch height
+  is proportional to the span (0.55-4 staff spaces) and is raised, by sampling the actual Bézier, until it clears
+  every note in between (heads, and stem tips/beams on the slur's side) by 0.3. A slur that runs past the window
+  is drawn over the notes that are shown (it then ends at the first or last visible note); a slur with fewer than
+  two visible notes is skipped. Both apps already render filled paths, so neither needed a change.
+- **Known limits.** A finger number can touch a slur that sits above its note (the numbers are placed before the
+  slur is, and do not avoid it); a slur that starts on a stem-side note and ends on a head-side one is steeply
+  sloped (as in printed music, but it looks harsher); slurs do not avoid accidentals, dots or ties.
+- **Tests.** `abc-rhythm.test.ts` ("slurs", 10) and `notation/score-slurs.test.ts` (13: side, clearance by sampling
+  the drawn curve, window clipping, view box, SVG part, no change to the rest of the drawing; the clearance test
+  fails if the clearance is disabled). Looked at by eye by rendering windows of `abc-music/haydn-gypsy-rondo.abc`.
+
 ## Persistence (`persistence/ports.ts`, `persistence/in-memory.ts`)
 
 Confirmed v1 decision (plan's "Confirmed architectural decisions" #2): **no

@@ -724,3 +724,77 @@ describe('buildAbcPracticeSequence: the piece', () => {
     expect(result.highestLabel).toBe('F5');
   });
 });
+
+describe('slurs', () => {
+  const slursOf = (body: string, head = HEAD) => tuneOf(body, head).voices[0]!.score.slurs;
+
+  it('reads a slur between two notes as from/to practice-note indices', () => {
+    expect(slursOf('(C D) E F')).toEqual([{ from: 0, to: 1 }]);
+  });
+
+  it('reads a slur over several notes, across bar lines and spaces', () => {
+    expect(slursOf('C (D E | F G) A')).toEqual([{ from: 1, to: 4 }]);
+  });
+
+  it('reads slurs written without spaces (the usual beamed spelling)', () => {
+    expect(slursOf('(CD)(EF)')).toEqual([
+      { from: 0, to: 1 },
+      { from: 2, to: 3 },
+    ]);
+  });
+
+  it('pairs nested slurs innermost first', () => {
+    expect(slursOf('(C (D E) F)')).toEqual([
+      { from: 1, to: 2 },
+      { from: 0, to: 3 },
+    ]);
+    expect(slursOf('((C D) E)')).toEqual([
+      { from: 0, to: 1 },
+      { from: 0, to: 2 },
+    ]);
+  });
+
+  it('counts a tied note once, as the merged practice note', () => {
+    // C D- D E: the tied D D is one practice note (index 1), E is index 2.
+    expect(slursOf('(C D- D E)')).toEqual([{ from: 0, to: 2 }]);
+  });
+
+  it('opens on the next note when the mark precedes a rest, and closes on the last note before the mark', () => {
+    expect(slursOf('(z C D) z E')).toEqual([{ from: 0, to: 1 }]);
+    expect(slursOf('(C D z) E')).toEqual([{ from: 0, to: 1 }]);
+  });
+
+  it('drops unclosed, unopened and single-note slurs without breaking the notes', () => {
+    expect(slursOf('(C D E F')).toEqual([]);
+    expect(slursOf('C D) E F')).toEqual([]);
+    expect(slursOf('(C) D E F')).toEqual([]);
+    expect(notesOf('(C D E F').length).toBe(4);
+  });
+
+  it('does not take a tuplet marker for a slur', () => {
+    const body = '(3CDE F';
+    expect(slursOf(body, 'M:4/4\nL:1/8\nK:C')).toEqual([]);
+    expect(notesOf(body, 'M:4/4\nL:1/8\nK:C').length).toBe(4);
+  });
+
+  it('keeps slurs per voice', () => {
+    const tune = parseAbc('X:1\nT:t\nM:4/4\nL:1/4\nK:C\nV:1\n(C D) E F\nV:2\nG (A B C)\n')
+      .tunes[0]!;
+    expect(tune.voices[0]!.score.slurs).toEqual([{ from: 0, to: 1 }]);
+    expect(tune.voices[1]!.score.slurs).toEqual([{ from: 1, to: 3 }]);
+  });
+
+  it('puts the slurs on the practice piece, and a slur does not change a note', () => {
+    const result = buildAbcPracticeSequence(tuneOf('(C D E F) G'), {});
+    if (result.status !== 'ok') throw new Error('expected ok');
+    expect(result.piece.slurs).toEqual([{ from: 0, to: 3 }]);
+    const plain = buildAbcPracticeSequence(tuneOf('C D E F G'), {});
+    if (plain.status !== 'ok') throw new Error('expected ok');
+    expect(result.notes.map((n) => n.note.midi)).toEqual(plain.notes.map((n) => n.note.midi));
+    expect(plain.piece.slurs).toEqual([]);
+  });
+
+  it('a slur written inside a chord does not slur two notes of the chord', () => {
+    expect(slursOf('(C [DF]) E')).toEqual([{ from: 0, to: 1 }]);
+  });
+});

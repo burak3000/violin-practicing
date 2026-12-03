@@ -325,7 +325,6 @@ export class PracticeSessionRunner {
       return { kind: 'complete' };
     }
 
-    const isDrilling = this.currentMode === 'drilling';
     return {
       kind: 'active',
       mode: this.currentMode,
@@ -333,8 +332,9 @@ export class PracticeSessionRunner {
       targetNoteLabel: this.currentTargetNoteLabel,
       liveFeedbackText: this.liveFeedbackText,
       dwellFraction: this.dwellFraction,
-      showGiveUpButton: !isDrilling,
-      showSkipDrillButton: isDrilling,
+      // Never offered: the app does not move on until the note is played correctly.
+      showGiveUpButton: false,
+      showSkipDrillButton: false,
       banner: this.currentBanner,
       ...(this.showUpcoming ? { upcomingText: this.currentUpcomingText } : {}),
       staffNotes: this.currentStaffNotes,
@@ -480,6 +480,8 @@ export class PracticeSessionRunner {
     this.lastSucceededMidi = undefined;
     this.tracker = new PracticeAttemptTracker(state.targetNote.frequencyHz, {
       requireReleaseFirst: repeatsSucceededPitch,
+      // Never time out: only playing the target note correctly ends an attempt.
+      timeoutMs: Number.POSITIVE_INFINITY,
     });
     this.onChange();
   }

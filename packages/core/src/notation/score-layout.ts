@@ -63,6 +63,7 @@ import {
   type AbcNoteElement,
   type AbcPiece,
   type AbcRestElement,
+  type AbcSlur,
   type KeyOffsets,
 } from '../abc/abc-score.js';
 import { staffSpellingOf } from '../sequence/sequence-generator.js';
@@ -100,6 +101,8 @@ export type ScorePart =
   | 'accidental'
   | 'dot'
   | 'tie'
+  /** A slur (legato mark) over several notes. Carries no `noteIndex`: it is drawn in the staff's ink colour whatever state its notes are in. */
+  | 'slur'
   | 'rest'
   | 'tuplet'
   /** A violin finger number over a note, as written in the ABC file. */
@@ -1507,6 +1510,7 @@ export function layoutScore(piece: AbcPiece, options: ScoreLayoutOptions): Score
     for (const p of frame.pieces) placedByKey.set(`${p.desc.itemIndex}:${p.desc.indexInItem}`, p);
   }
 
+  const stemTips = new Map<PlacedPiece, number>();
   for (const frame of frames) {
     for (const s of frame.signatures) emitSignatureChange(out, s.change, s.x);
     emitBarContents(
@@ -1518,6 +1522,7 @@ export function layoutScore(piece: AbcPiece, options: ScoreLayoutOptions): Score
       firstX0,
       frame.x0,
       options.fingers,
+      stemTips,
     );
     for (const p of frame.pieces) {
       // Notes anchor on the center of their head. Rests anchor on the same nominal column (a whole-bar rest is drawn centered, but the playhead still starts at the bar's left).
@@ -1527,6 +1532,8 @@ export function layoutScore(piece: AbcPiece, options: ScoreLayoutOptions): Score
       });
     }
   }
+
+  emitSlurs(out, piece.slurs, noteRecords, stemTips);
 
   // --- Tidy up the playhead anchors: sorted, strictly increasing in whole, never decreasing in x. ---
   const lastFrame = frames[frames.length - 1]!;
@@ -1613,6 +1620,7 @@ function emitBarContents(
   windowStartX: number,
   barStartX: number,
   fingers?: readonly (FingerMark | undefined)[],
+  stemTipsOut?: Map<PlacedPiece, number>,
 ): void {
   const stemTip = new Map<PlacedPiece, number>();
   const stemXOf = (p: PlacedPiece): number =>
@@ -1713,6 +1721,153 @@ function emitBarContents(
   emitTies(out, frame, placedByKey, windowStartX, barStartX);
   emitTuplets(out, index, frame, stemTip, stemXOf);
   if (fingers !== undefined) emitFingers(out, frame, noteRecords, stemTip, fingers);
+  if (stemTipsOut !== undefined) for (const [piece, tip] of stemTip) stemTipsOut.set(piece, tip);
+}
+
+// =================================================================================
+// Slurs
+// =================================================================================
+
+/** Gap between a notehead and the end of a slur drawn on the head side, and between a stem tip (or beam) and the end of a slur drawn on the stem side (staff spaces). */
+const SLUR_HEAD_GAP = 0.75;
+const SLUR_STEM_GAP = 0.45;
+/** How far a slur keeps clear of the notes it passes over. */
+const SLUR_CLEARANCE = 0.3;
+/** Arch height: proportional to the span, within these limits (staff spaces). */
+const SLUR_HEIGHT_PER_SPACE = 0.1;
+const SLUR_MIN_HEIGHT = 0.55;
+const SLUR_MAX_HEIGHT = 4;
+/** Where the Bézier control points sit along the span (the same shape family as the tie). */
+const SLUR_REACH = 0.3;
+/** Half the height of a notehead: the slur clears the head's far edge. */
+const SLUR_HEAD_HALF = 0.5;
+
+interface SlurEnd {
+  readonly x: number;
+  readonly y: number;
+}
+
+interface SlurCurve {
+  readonly d: string;
+  /** y of the slur's outer edge at `x` (staff spaces). */
+  readonly outerY: (x: number) => number;
+}
+
+/**
+ * A slur as a filled crescent from (x1, y1) to (x2, y2) bulging toward `side`
+ * (+1 = down, -1 = up), `height` above the straight line between its ends at
+ * the middle, thick in the middle and pointed at the ends. The ends may be at
+ * different heights.
+ */
+function slurCurve(a: SlurEnd, b: SlurEnd, height: number, side: 1 | -1): SlurCurve {
+  const length = Math.max(0.3, b.x - a.x);
+  const slope = (b.y - a.y) / length;
+  const baseline = (x: number): number => a.y + slope * (x - a.x);
+  const endThickness = E.tieEndpointThickness;
+  const midThickness = E.tieMidpointThickness;
+  const outer = height / 0.75;
+  const inner = (height - midThickness + endThickness) / 0.75;
+  const reach = length * SLUR_REACH;
+  const c1x = a.x + reach;
+  const c2x = b.x - reach;
+  const oy1 = baseline(c1x) + side * outer;
+  const oy2 = baseline(c2x) + side * outer;
+  const iy1 = baseline(c1x) - side * endThickness + side * inner;
+  const iy2 = baseline(c2x) - side * endThickness + side * inner;
+  const d =
+    `M${f(a.x)} ${f(a.y)}C${f(c1x)} ${f(oy1)} ${f(c2x)} ${f(oy2)} ${f(b.x)} ${f(b.y)}` +
+    `L${f(b.x)} ${f(b.y - side * endThickness)}` +
+    `C${f(c2x)} ${f(iy2)} ${f(c1x)} ${f(iy1)} ${f(a.x)} ${f(a.y - side * endThickness)}Z`;
+  const outerY = (x: number): number => {
+    // x(t) rises monotonically (control points are ordered), so bisect for t.
+    let lo = 0;
+    let hi = 1;
+    for (let k = 0; k < 40; k += 1) {
+      const t = (lo + hi) / 2;
+      const u = 1 - t;
+      const xt = u * u * u * a.x + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * b.x;
+      if (xt < x) lo = t;
+      else hi = t;
+    }
+    const t = (lo + hi) / 2;
+    const u = 1 - t;
+    return u * u * u * a.y + 3 * u * u * t * oy1 + 3 * u * t * t * oy2 + t * t * t * b.y;
+  };
+  return { d, outerY };
+}
+
+/**
+ * Draws the slurs whose notes are on screen. A slur that runs past the edge of
+ * the window is drawn over the notes that are shown (it then ends at the first
+ * or last visible note); one with fewer than two visible notes is skipped.
+ *
+ * Side: the head side (opposite the stems) when all the stems agree -- above
+ * stems-down notes, below stems-up notes -- and above when they mix. The ends
+ * sit just off the first and last head, or at the stem tip (beam) when the
+ * stem is on the slur's side. The arch is raised until it clears every note
+ * in between (head and, on the stem side, stem tip or beam).
+ */
+function emitSlurs(
+  out: Primitives,
+  slurs: readonly AbcSlur[],
+  noteRecords: ReadonlyMap<number, { first: PlacedPiece }>,
+  stemTips: ReadonlyMap<PlacedPiece, number>,
+): void {
+  for (const slur of slurs) {
+    const members: PlacedPiece[] = [];
+    for (let n = slur.from; n <= slur.to; n += 1) {
+      const first = noteRecords.get(n)?.first;
+      if (first !== undefined) members.push(first);
+    }
+    if (members.length < 2) continue;
+
+    const side: 1 | -1 = members.every((p) => p.stemUp) ? 1 : -1;
+    const stemSide = (p: PlacedPiece): boolean => (side === -1 ? p.stemUp : !p.stemUp);
+    const headX = (p: PlacedPiece): number => p.x + p.w / 2;
+    const stemX = (p: PlacedPiece): number =>
+      p.stemUp
+        ? p.x + SMUFL_ANCHORS.noteheadBlack.stemUpSE[0] - STEM_W / 2
+        : p.x + SMUFL_ANCHORS.noteheadBlack.stemDownNW[0] + STEM_W / 2;
+    const endOf = (p: PlacedPiece): SlurEnd => {
+      const tip = stemTips.get(p);
+      if (stemSide(p) && tip !== undefined) {
+        return { x: stemX(p), y: tip + side * SLUR_STEM_GAP };
+      }
+      return { x: headX(p), y: p.y + side * SLUR_HEAD_GAP };
+    };
+
+    const first = members[0]!;
+    const last = members[members.length - 1]!;
+    const a = endOf(first);
+    const b = endOf(last);
+    if (b.x - a.x < 1) continue;
+
+    // What the arch must clear: each note between the ends -- its head and, when the stem is on the slur's side, the stem tip or beam.
+    const obstacles: SlurEnd[] = [];
+    for (const p of members.slice(1, -1)) {
+      obstacles.push({ x: headX(p), y: p.y + side * SLUR_HEAD_HALF });
+      const tip = stemTips.get(p);
+      if (stemSide(p) && tip !== undefined) obstacles.push({ x: stemX(p), y: tip });
+    }
+
+    let height = Math.min(
+      SLUR_MAX_HEIGHT,
+      Math.max(SLUR_MIN_HEIGHT, (b.x - a.x) * SLUR_HEIGHT_PER_SPACE),
+    );
+    let curve = slurCurve(a, b, height, side);
+    for (let attempt = 0; attempt < 16 && height < SLUR_MAX_HEIGHT; attempt += 1) {
+      let shortfall = 0;
+      for (const o of obstacles) {
+        // Above (side -1) the outer edge must be higher (smaller y) than the obstacle; below, lower.
+        const gap = side * (curve.outerY(o.x) - o.y);
+        shortfall = Math.max(shortfall, SLUR_CLEARANCE - gap);
+      }
+      if (shortfall <= 1e-6) break;
+      height = Math.min(SLUR_MAX_HEIGHT, height + shortfall * 1.2 + 0.02);
+      curve = slurCurve(a, b, height, side);
+    }
+    out.path(curve.d, 0, true, 'slur');
+  }
 }
 
 /** Finger numbers: a small digit centred over each note's (first) head, above its stem or beam and above the staff. */

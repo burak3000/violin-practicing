@@ -23,6 +23,7 @@ import './index.css';
 import {
   analyzeTunerReading,
   DEFAULT_IN_TUNE_CENTS_TOLERANCE,
+  ReadingDropoutHold,
   TunerDisplaySmoother,
   type FingerTunerReading,
   type PitchReading,
@@ -268,7 +269,14 @@ function fmtMs(v: number | undefined): string {
 // or stops so one session's tail never bleeds into the next (see that
 // class's own doc comment on why timestamps alone don't always guarantee
 // this, and resetTunerDisplay() below).
-const smoother = new TunerDisplaySmoother();
+const TUNER_DROPOUT_HOLD_MS = 200;
+// A one-hop detector dropout must not flash "No signal" between two readings
+// of the same note, so short dropouts keep the last reading on screen.
+const smoother = new TunerDisplaySmoother({ dropoutHoldMs: TUNER_DROPOUT_HOLD_MS });
+// Same hold for the practice screens' "Hearing ..." line (display only; scoring
+// still sees every dropout). Without it the line flashes "No signal" between
+// two readings of the same note.
+const practiceDisplayHold = new ReadingDropoutHold(TUNER_DROPOUT_HOLD_MS);
 
 type TunerTone = 'no-signal' | 'unclear' | 'in-tune' | 'close' | 'out';
 
@@ -343,6 +351,7 @@ function renderTuner(reading: SmoothedTunerReading): void {
 /** Full reset: clears the smoother's history and repaints the "nothing playing yet" state -- used whenever a capture session isn't actively running. */
 function resetTunerDisplay(): void {
   smoother.reset();
+  practiceDisplayHold.reset();
   renderTuner({ status: 'no-signal' });
   tunerClipWarning.hidden = true;
   debugRaw.textContent = '—';
@@ -549,12 +558,13 @@ function handleAnalysis(
   // playing-practice-ui.ts's module doc comment for why). A no-op whenever
   // no Playing Practice sequence has been started yet, and independent of
   // which mode tab is currently visible (see setMode()'s comment).
-  playingPracticeUi.handleAnalysisFrame(reading, rawReading, message.workletTimestampMs);
+  const displayRawReading = practiceDisplayHold.update(rawReading, message.workletTimestampMs);
+  playingPracticeUi.handleAnalysisFrame(reading, displayRawReading, message.workletTimestampMs);
   // ABC Notation practice: the same hop, same reading, its own session. For
   // the timed play-along, `message.workletTimestampMs` (Date.now() stamped
   // inside the worklet) is the scoring clock, and the run reads the same
   // Date.now() for the display and the metronome (see abc-practice-ui.ts).
-  abcPracticeUi.handleAnalysisFrame(reading, rawReading, message.workletTimestampMs);
+  abcPracticeUi.handleAnalysisFrame(reading, displayRawReading, message.workletTimestampMs);
 
   debugRaw.textContent = formatForDebug(rawReading);
   debugSmoothed.textContent = formatForDebug(smoothedReading);

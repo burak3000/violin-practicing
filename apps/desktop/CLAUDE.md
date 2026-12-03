@@ -281,6 +281,8 @@ explicitly on every non-actively-capturing state (`idle`, `starting`,
 argument, so a restart is guaranteed to start the display from a clean
 slate regardless of exactly how much wall-clock time elapsed.
 
+**Dropout hold (added after the first real use):** the tuner flashed "No signal" between readings of the same note when switching modes. The root cause was not confirmed (no hardware here; the display and capture code showed nothing mode-dependent), so the display now tolerates short dropouts: `TunerDisplaySmoother`'s `dropoutHoldMs` (core, default 0; this app passes `TUNER_DROPOUT_HOLD_MS` = 200) keeps the last reading and its smoothing window through a no-signal/unclear stretch of up to 200 ms from the last real reading. Practice scoring uses the raw readings and is unaffected. If flicker persists, open the Debug panel and compare Raw vs Smoothed to see whether the detector itself is dropping out.
+
 ### Verification specific to this phase
 
 - All of Phase 3/4's own verification still applies unchanged (this phase
@@ -667,3 +669,7 @@ Run from this directory, or as `pnpm --filter @violin/desktop <script>` from the
 ## Code navigation: CodeGraph
 
 This repo has a CodeGraph index at `../../.codegraph/` (see root `CLAUDE.md`). Reach for `codegraph_explore` / `codegraph explore` before grep/find when tracing how `AudioCaptureController` wires into `PitchProcessor` (they don't share a normal import graph — only `worklet-messages.ts`'s types and the `port.postMessage`/`port.onmessage` boundary connect them), or how a hop's data flows `HopBuffer.push` -> `PitchAnalysisPipeline.analyzeFrame` -> `WorkletAnalysisMessage` -> `analyzeTunerReading`.
+
+## No moving on (decision: 2026-11-16)
+
+At the user's request, a note is **never** skipped: `PracticeSessionView` builds every `PracticeAttemptTracker` with `timeoutMs: Number.POSITIVE_INFINITY` and keeps both "Having trouble? Skip this note" and "Skip this drill" hidden, so only playing the target correctly advances. Because failure can now never happen, Drilling is unreachable from the UI (its code and the "Moving on" banner stay, unused). `packages/core` is unchanged (the timeout/`giveUp()` remain available and tested). The timed play-along is unaffected: it advances on the beat by design.

@@ -256,7 +256,7 @@ describe('AbcPracticeController: practicing a tune (Wait for me)', () => {
       targetNoteLabel: 'G3',
       progressText: 'Note 1 of 6',
       upcomingText: 'Next: A3 B3 C4 D4',
-      showGiveUpButton: true,
+      showGiveUpButton: false,
       showSkipDrillButton: false,
     });
   });
@@ -308,7 +308,7 @@ describe('AbcPracticeController: practicing a tune (Wait for me)', () => {
     expect(session).toMatchObject({
       mode: 'drilling',
       targetNoteLabel: 'C4',
-      showSkipDrillButton: true,
+      showSkipDrillButton: false,
       showGiveUpButton: false,
       upcomingText: '',
     });
@@ -332,11 +332,11 @@ describe('AbcPracticeController: practicing a tune (Wait for me)', () => {
     });
   });
 
-  it('times out into Drilling when nothing in tune is played', () => {
+  it('never times out: the target stays until it is played correctly', () => {
     const { controller, play } = started('X:1\nK:C\nC D\n');
-    play(voiced(500), 10_500);
+    play(voiced(500), 60_000);
     expect(activeSession(controller.getViewState())).toMatchObject({
-      mode: 'drilling',
+      mode: 'playing-practice',
       targetNoteLabel: 'C4',
     });
   });

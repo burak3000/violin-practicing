@@ -143,6 +143,16 @@ export interface AbcTempoElement {
   readonly mark: AbcTempoMark;
 }
 
+/**
+ * A slur (legato): the bow stays on from one practice note to a later one. `from` and `to` are practice-note indices
+ * (ties merged, like `AbcNoteElement.noteIndex`), `from < to`. Notation only: no timing or scoring depends on it. A slur
+ * the file leaves unclosed, closes with nothing to close, or puts on a single note is dropped.
+ */
+export interface AbcSlur {
+  readonly from: number;
+  readonly to: number;
+}
+
 export type AbcScoreElement =
   | AbcNoteElement
   | AbcRestElement
@@ -159,6 +169,8 @@ export interface AbcVoiceScore {
   readonly barCount: number;
   readonly barStartsWhole: readonly number[];
   readonly pickupWhole: number;
+  /** Slurs, in the order they close. */
+  readonly slurs: readonly AbcSlur[];
 }
 
 /**
@@ -189,6 +201,8 @@ export interface AbcPiece {
   readonly barStartsWhole: readonly number[];
   /** The key signature in force at the start. */
   readonly keyAtStart: KeyOffsets;
+  /** Slurs (legato marks) between practice notes, drawn by the score layout. */
+  readonly slurs: readonly AbcSlur[];
 }
 
 // --- Meter helpers -------------------------------------------------------------

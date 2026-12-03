@@ -235,6 +235,53 @@ describe('TunerDisplaySmoother', () => {
     });
   });
 
+  describe('dropout hold', () => {
+    it('keeps showing the last reading through a dropout shorter than the hold', () => {
+      const smoother = new TunerDisplaySmoother({ dropoutHoldMs: 150 });
+      let held: SmoothedTunerReading | undefined;
+      for (let t = 0; t <= 100; t += 10) held = smoother.update(readingAt(A4_HZ), t);
+      expectReading(held!);
+
+      expect(smoother.update(NO_SIGNAL, 110)).toEqual(held);
+      expect(smoother.update(UNCLEAR, 120)).toEqual(held);
+      const back = smoother.update(readingAt(A4_HZ), 130);
+      expectReading(back);
+      expect(back.note.label).toBe('A4');
+    });
+
+    it('lets go once the dropout outlasts the hold', () => {
+      const smoother = new TunerDisplaySmoother({ dropoutHoldMs: 150 });
+      smoother.update(readingAt(A4_HZ), 0);
+      expect(smoother.update(NO_SIGNAL, 100).status).toBe('reading');
+      expect(smoother.update(NO_SIGNAL, 151)).toEqual({ status: 'no-signal' });
+      // ...and the window was cleared, so the next note is not blended.
+      const next = smoother.update(readingAt(D5_HZ), 160);
+      expectReading(next);
+      expect(next.note.label).toBe('D5');
+    });
+
+    it('measures the hold from the last real reading, not from the first dropout frame', () => {
+      const smoother = new TunerDisplaySmoother({ dropoutHoldMs: 100 });
+      smoother.update(readingAt(A4_HZ), 0);
+      for (let t = 10; t <= 100; t += 10)
+        expect(smoother.update(NO_SIGNAL, t).status).toBe('reading');
+      expect(smoother.update(NO_SIGNAL, 110)).toEqual({ status: 'no-signal' });
+    });
+
+    it('does nothing by default (hold of 0 ms)', () => {
+      const smoother = new TunerDisplaySmoother();
+      smoother.update(readingAt(A4_HZ), 0);
+      expect(smoother.update(NO_SIGNAL, 10)).toEqual({ status: 'no-signal' });
+    });
+
+    it('reset() forgets the held reading', () => {
+      const smoother = new TunerDisplaySmoother({ dropoutHoldMs: 150 });
+      smoother.update(readingAt(A4_HZ), 0);
+      smoother.reset();
+      expect(smoother.update(NO_SIGNAL, 10)).toEqual({ status: 'no-signal' });
+    });
+  });
+
   describe('reset', () => {
     it('clears history so a subsequent reading is not blended with pre-reset samples', () => {
       const smoother = new TunerDisplaySmoother();

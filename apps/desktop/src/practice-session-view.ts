@@ -478,13 +478,17 @@ export class PracticeSessionView {
     // Exactly one manual escape hatch is visible at a time: Playing
     // Practice's per-attempt "give up on this note" vs. Drilling's
     // whole-drill "skip this drill".
-    this.el.giveUpBtn.hidden = isDrilling;
-    this.el.skipDrillBtn.hidden = !isDrilling;
+    // Both stay hidden: the app never moves on until the note is played
+    // correctly (no skip button, no automatic timeout -- see tracker below).
+    this.el.giveUpBtn.hidden = true;
+    this.el.skipDrillBtn.hidden = true;
 
     const repeatsSucceededPitch = this.lastSucceededMidi === state.targetNote.note.midi;
     this.lastSucceededMidi = undefined;
     this.tracker = new PracticeAttemptTracker(state.targetNote.frequencyHz, {
       requireReleaseFirst: repeatsSucceededPitch,
+      // Never time out: only playing the target note correctly ends an attempt.
+      timeoutMs: Number.POSITIVE_INFINITY,
     });
   }
 

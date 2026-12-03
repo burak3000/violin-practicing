@@ -93,6 +93,7 @@ export type {
   AbcPiece,
   AbcRestElement,
   AbcScoreElement,
+  AbcSlur,
   AbcTempoElement,
   AbcTempoMark,
   AbcTuplet,
@@ -136,6 +137,12 @@ export type {
   SmoothedTunerReading,
   TunerDisplaySmootherConfig,
 } from './tuner/tuner-display-smoother.js';
+
+// Display-only dropout hold for the raw per-hop reading shown on practice screens
+export {
+  DEFAULT_READING_DROPOUT_HOLD_MS,
+  ReadingDropoutHold,
+} from './tuner/reading-dropout-hold.js';
 
 // Playing Practice state machine
 export { PlayingPracticeMachine } from './practice/playing-practice.js';
