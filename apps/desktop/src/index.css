@@ -513,6 +513,52 @@ button:disabled {
   margin-block-start: 0.5rem;
 }
 
+/* A file with several tunes: the bar under the import panel (index.html's #abc-tune-bar). */
+.abc-tune-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f7f7f7;
+}
+
+.abc-tune-bar[hidden] {
+  display: none;
+}
+
+.abc-tune-current {
+  display: flex;
+  flex: 1 1 12rem;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.abc-tune-count {
+  font-size: 0.75rem;
+  color: #666;
+}
+
+.abc-tune-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.abc-tune-nav {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+}
+
+.abc-autonext {
+  flex-basis: 100%;
+  font-size: 0.8rem;
+  color: #555;
+}
+
 .abc-warnings {
   margin: 0.5rem 0 0;
   padding-inline-start: 1.1rem;

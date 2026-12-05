@@ -1,0 +1,112 @@
+X:1
+T:P3-01 Finger blocks on every string - C major
+M:4/4
+L:1/4
+Q:1/4=56
+N:3rd position, C major. Fingers per string -- G: C D E F | D: G A B C | A: D E F G | E: A B C D.
+N:In 3rd position the first finger plays where the 3rd finger played in 1st position. Landmarks: the 1st finger on D, A, E strings is an octave above the open string below it; the 2nd finger on G, D, A strings equals the open string above it.
+N:The base of the hand may touch the body of the violin: keep the thumb relaxed and leave room, you will need to go higher later.
+K:C
+!1!C !2!D !3!E !4!F | !3!E !2!D !1!C z |
+!1!G !2!A !3!B !4!c | !3!B !2!A !1!G z |
+!1!d !2!e !3!f !4!g | !3!f !2!e !1!d z |
+!1!a !2!b !3!c' !4!d' | !3!c' !2!b !1!a2 |]
+
+X:2
+T:P3-02 Finger blocks - G major, D A E strings
+M:4/4
+L:1/4
+Q:1/4=56
+N:3rd position, G major. Fingers per string -- D: G A B C | A: D E F# G | E: A B C D.
+N:The G-string block (C D E F#) needs a stretched 4th finger and is left out.
+K:G
+!1!G !2!A !3!B !4!c | !3!B !2!A !1!G z |
+!1!d !2!e !3!f !4!g | !3!f !2!e !1!d z |
+!1!a !2!b !3!c' !4!d' | !3!c' !2!b !1!a2 |]
+
+X:3
+T:P3-03 C major scale in 3rd position - all four strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:3rd position, C major, G-D-A-E strings: the whole scale without leaving the position, up and back down.
+N:C4 to D6 without leaving 3rd position.
+K:C
+!1!C !2!D !3!E !4!F | !1!G !2!A !3!B !4!c | !1!d !2!e !3!f !4!g | !1!a !2!b !3!c' !4!d' |
+!3!c' !2!b !1!a !4!g | !3!f !2!e !1!d !4!c | !3!B !2!A !1!G !4!F | !3!E !2!D !1!C2 |]
+
+X:4
+T:P3-04 G major one octave in 3rd position - D A strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:3rd position, G major, D-A strings: the whole scale without leaving the position, up and back down.
+N:G4 to G5: first finger on the D string up to the fourth finger on the A string.
+K:G
+!1!G !2!A !3!B !4!c | !1!d !2!e !3!f !4!g | !3!f !2!e !1!d !4!c | !3!B !2!A !1!G2 |]
+
+X:5
+T:P3-05 D major one octave in 3rd position - A E strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:3rd position, D major, A-E strings: the whole scale without leaving the position, up and back down.
+N:D5 to D6.
+K:D
+!1!d !2!e !3!f !4!g | !1!a !2!b !3!c' !4!d' | !3!c' !2!b !1!a !4!g | !3!f !2!e !1!d2 |]
+
+X:6
+T:P3-06 Landmark checks in 3rd position
+M:4/4
+L:1/4
+Q:1/4=50
+N:First three bars: an open string, then the 1st finger of the next string up in 3rd position -- an exact octave (G3-G4 on the D string, D4-D5 on the A string, A4-A5 on the E string).
+N:Last three bars: the 2nd finger in 3rd position on the G, D and A strings equals the open string above it (D4, A4, E5). The app only hears the pitch; the open string ringing in sympathy tells you the finger is right.
+K:C
+!0!G, z !1!G z | !0!D z !1!d z |
+!0!A z !1!a z | !2!D z !0!D z |
+!2!A z !0!A z | !2!e z !0!e z |]
+
+X:7
+T:P3-07 Anchored fingers and skips - A string, G major
+M:4/4
+L:1/4
+Q:1/4=56
+N:3rd position, A string, G major: D E F# G (fingers 1 2 3 4).
+N:Four patterns, two bars each: all intervals (1-3-2-4-3-1-4-2), first finger anchored, fourth finger anchored, then the paired skips 1-3 and 2-4. Keep the fingers you are not using hovering just above the string, shaped as they are on it.
+K:G
+!1!d !3!f !2!e !4!g | !3!f !1!d !4!g !2!e |
+!1!d !2!e !1!d !3!f | !1!d !4!g !1!d z |
+!4!g !3!f !4!g !2!e | !4!g !1!d !4!g z |
+!1!d !3!f !1!d !3!f | !2!e !4!g !2!e !4!g |]
+
+X:8
+T:P3-08 Ode to Joy in 3rd position
+M:4/4
+L:1/8
+Q:1/4=72
+N:Beethoven, D major, D5-A5: the whole tune on the A and E strings in 3rd position (A string fingers 1-4, then 1st finger on the E string for the A).
+K:D
+!3!f2 !3!f2 !4!g2 !1!a2 | !1!a2 !4!g2 !3!f2 !2!e2 | !1!d2 !1!d2 !2!e2 !3!f2 | !3!f3!2!e !2!e4 |
+!3!f2 !3!f2 !4!g2 !1!a2 | !1!a2 !4!g2 !3!f2 !2!e2 | !1!d2 !1!d2 !2!e2 !3!f2 | !2!e3!1!d !1!d4 |]
+
+X:9
+T:P3-09 Twinkle Twinkle in 3rd position
+M:4/4
+L:1/8
+Q:1/4=72
+N:Traditional, D major, D5-B5. A and E strings, 3rd position throughout.
+K:D
+!1!d2 !1!d2 !1!a2 !1!a2 | !2!b2 !2!b2 !1!a4 | !4!g2 !4!g2 !3!f2 !3!f2 | !2!e2 !2!e2 !1!d4 |
+!1!a2 !1!a2 !4!g2 !4!g2 | !3!f2 !3!f2 !2!e4 | !1!a2 !1!a2 !4!g2 !4!g2 | !3!f2 !3!f2 !2!e4 |
+!1!d2 !1!d2 !1!a2 !1!a2 | !2!b2 !2!b2 !1!a4 | !4!g2 !4!g2 !3!f2 !3!f2 | !2!e2 !2!e2 !1!d4 |]
+
+X:10
+T:P3-10 Finger drops, neighbouring pairs - A string, G major
+M:4/4
+L:1/8
+Q:1/4=54
+N:3rd position, A string, G major: D E F# G (fingers 1 2 3 4).
+N:Finger drops: fingers 1-2, then 2-3, then 3-4 alternate, one bar each. Keep the finger action in the base joints (the hand stays still), keep the fingers close to the string and the same shape when lifted, and use only the pressure that keeps the note clear. The last bar runs 1-2-3-4-3-2-1 with a rest to let go of any tension.
+K:G
+!1!d!2!e !1!d!2!e !1!d!2!e !1!d!2!e | !2!e!3!f !2!e!3!f !2!e!3!f !2!e!3!f | !3!f!4!g !3!f!4!g !3!f!4!g !3!f!4!g | !1!d!2!e !3!f!4!g !3!f!2!e !1!dz |]

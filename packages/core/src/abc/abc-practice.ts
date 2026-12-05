@@ -258,6 +258,30 @@ export function abcTuneLabel(tune: AbcTune): string {
   return `${number}: ${tune.title || 'Untitled'}`;
 }
 
+/**
+ * The tune next to `currentIndex` in the file (`direction` 1 = the next one, -1 = the
+ * previous one) that has notes to practice, skipping tunes with none; `undefined` when
+ * there is no such tune. `currentIndex` is an `AbcTune.index` (its position in the file).
+ *
+ * A file with several tunes (an exercise book, or `monti-czardas.abc`'s six sections) is
+ * practiced one tune at a time; this is what lets a UI step through them in file order,
+ * and move on by itself when a tune ends. It does not check that the tune fits the
+ * violin's range: choosing it reports that in the usual way.
+ */
+export function adjacentPracticableTune(
+  tunes: readonly AbcTune[],
+  currentIndex: number,
+  direction: 1 | -1,
+): AbcTune | undefined {
+  const position = tunes.findIndex((t) => t.index === currentIndex);
+  if (position === -1) return undefined;
+  for (let i = position + direction; i >= 0 && i < tunes.length; i += direction) {
+    const tune = tunes[i]!;
+    if (tune.voices.some((v) => v.notes.length > 0)) return tune;
+  }
+  return undefined;
+}
+
 /** How many note names the summary previews before eliding the rest. */
 const SUMMARY_PREVIEW_NOTES = 12;
 

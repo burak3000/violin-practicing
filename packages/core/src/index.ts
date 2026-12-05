@@ -100,7 +100,12 @@ export type {
   AbcVoiceScore,
   KeyOffsets,
 } from './abc/abc-score.js';
-export { abcPracticeSummary, abcTuneLabel, buildAbcPracticeSequence } from './abc/abc-practice.js';
+export {
+  abcPracticeSummary,
+  abcTuneLabel,
+  adjacentPracticableTune,
+  buildAbcPracticeSequence,
+} from './abc/abc-practice.js';
 export type { AbcPracticeOptions, AbcPracticeSequence } from './abc/abc-practice.js';
 
 // Scoring: tolerance bands, confidence gating, dwell time

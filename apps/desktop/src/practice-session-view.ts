@@ -190,7 +190,7 @@ export class PracticeSessionView {
   private lastSucceededMidi: number | undefined;
   /** Set while the "Nice!" banner is showing; `handleAnalysisFrame` ignores frames until this worklet-timestamp is reached, then advances. */
   private pauseUntilMs: number | undefined;
-  private noteDisplay: NoteDisplay = 'letters';
+  private noteDisplay: NoteDisplay = 'staff';
   /** Whether the staff is currently the visible rendering (so a window resize knows to redraw it). */
   private staffShown = false;
   /** The notes the staff currently shows (target first), cached so the Letters/Staff switch can redraw without waiting for the next target. Updated only by `renderCurrentState`, so a banner pause keeps the just-finished note on screen like the letter does. */
@@ -199,7 +199,7 @@ export class PracticeSessionView {
   private piece: AbcPiece | undefined;
   private scoreView: ScoreView | undefined;
   /** When false a missed note moves straight on instead of starting a drill. Takes effect from the next miss. */
-  private drillingEnabled = true;
+  private drillingEnabled = false;
   /** Whether finger numbers are shown (the ABC checkbox, as of `begin`). */
   private showFingers = false;
   /** Index (into the piece / `notes`) of the note the score highlights; undefined when there is nothing to show. */
@@ -209,10 +209,17 @@ export class PracticeSessionView {
   /** Whether the real score is currently the visible rendering (so a window resize knows to redraw it). */
   private scoreShown = false;
 
-  /** `onRestart` is called when the user presses the "Start a new sequence" button on the complete screen. */
+  /** True once `onComplete` has been called for the current session (the complete screen can be rendered more than once). */
+  private completeReported = false;
+
+  /**
+   * `onRestart` is called when the user presses the "Start a new sequence" button on the complete
+   * screen. `onComplete`, if given, is called once when a session reaches that screen.
+   */
   constructor(
     private readonly el: PracticeSessionElements,
     onRestart: () => void,
+    private readonly onComplete?: () => void,
   ) {
     this.el.restartBtn.addEventListener('click', onRestart);
     this.el.giveUpBtn.addEventListener('click', () => {
@@ -242,7 +249,7 @@ export class PracticeSessionView {
   }
 
   /** Switches the target note between its letter name and the staff. Safe to call at any time, session or not. */
-  /** Switches drilling on or off (default on): off means a missed note just moves on to the next note. */
+  /** Switches drilling on or off (default off): off means a missed note just moves on to the next note. */
   setDrillingEnabled(enabled: boolean): void {
     this.drillingEnabled = enabled;
   }
@@ -378,6 +385,7 @@ export class PracticeSessionView {
     this.controller = new PracticeSessionController(notes);
     this.pauseUntilMs = undefined;
     this.lastSucceededMidi = undefined;
+    this.completeReported = false;
     this.el.session.hidden = false;
     this.el.complete.hidden = true;
     this.renderCurrentState();
@@ -424,6 +432,10 @@ export class PracticeSessionView {
       this.staffNotes = undefined;
       this.scoreTargetIndex = undefined;
       this.scoreShown = false;
+      if (!this.completeReported) {
+        this.completeReported = true;
+        this.onComplete?.();
+      }
       return;
     }
 

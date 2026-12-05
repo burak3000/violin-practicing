@@ -17,6 +17,17 @@
  *    the tune exactly like it does in a scale. It is also where "practice the
  *    notes I missed" runs.
  *
+ * ## Several tunes in one file
+ *
+ * A session practices one tune. A file with several (an exercise book, or the six sections of
+ * `monti-czardas.abc`) used to need the Tune picker in the settings panel, which is collapsed
+ * once practice starts, and nothing happened when a tune ended. Now a **tune bar** (outside the
+ * panel, shown only for such a file) names the tune ("Tune 2 of 5"), has Previous/Next (which
+ * start the neighbouring tune at once while practicing), and a switch (on by default) that carries
+ * on to the next tune by itself a few seconds after one ends, with a countdown on the Next
+ * button. Stopping a play-along, practicing missed notes and the last tune of the file never
+ * carry on. Stepping and carrying on use `packages/core`'s `adjacentPracticableTune`.
+ *
  * ## Tempo is UI state, never the file
  *
  * The tempo (and the beat unit it is counted in) is read from the file when a
@@ -39,6 +50,7 @@ import {
   PlayAlongRunner,
   abcPracticeSummary,
   abcTuneLabel,
+  adjacentPracticableTune,
   buildAbcPracticeSequence,
   clampTempoBpm,
   countInBeatsForBars,
@@ -81,6 +93,17 @@ export interface AbcPracticeElements extends PracticeSessionElements {
   /** Wrapper around `tuneSelect`, hidden unless the file holds more than one tune. */
   readonly tuneField: HTMLElement;
   readonly tuneSelect: HTMLSelectElement;
+  /**
+   * The bar shown for a file with more than one tune, outside the collapsible panel so it stays on
+   * screen while practicing: "Tune 2 of 5", the title, previous/next, and the switch that carries on
+   * to the next tune by itself when one ends.
+   */
+  readonly tuneBar: HTMLElement;
+  readonly tunePrev: HTMLButtonElement;
+  readonly tuneNext: HTMLButtonElement;
+  readonly tuneCount: HTMLElement;
+  readonly tuneTitle: HTMLElement;
+  readonly autoNextCheckbox: HTMLInputElement;
   /** Option values are semitone shifts (-24, -12, 0, 12, 24). */
   readonly transposeSelect: HTMLSelectElement;
   readonly summary: HTMLElement;
@@ -130,17 +153,33 @@ export class AbcPracticeUi {
   private fileWarnings: readonly string[] = [];
   /** The piece (and its practice sequence) the Start button will begin, or undefined if the current selection can't be practiced. */
   private ready: { readonly notes: readonly SequenceNote[]; readonly piece: AbcPiece } | undefined;
-  private style: AbcPracticeStyle = 'play-along';
+  private style: AbcPracticeStyle = 'wait';
   /** The tempo chosen in the UI, in beats per minute of the piece's own tempo beat. */
   private tempoBpm = 80;
   /** True from pressing Start until the run is on screen (the click's audio context may take a moment): ignores a second press. */
   private starting = false;
   private lastRun: PlayAlongSettings | undefined;
 
+  // --- Several tunes in one file (see "Several tunes in one file" in this file's header) ---
+  /** True from a Start until the user goes back to the settings: stepping to another tune then starts it at once. */
+  private active = false;
+  /** The `AbcTune.index` of the tune the current or last run was started on (the picker may have moved since). */
+  private runTuneIndex: number | undefined;
+  private runStyle: AbcPracticeStyle = 'wait';
+  /** True while the session is "practice the notes I missed": finishing that is not finishing the tune. */
+  private missedSession = false;
+  private autoNextTimer: number | undefined;
+  private autoNextRemainingS = 0;
+
   constructor(private readonly el: AbcPracticeElements) {
-    this.view = new PracticeSessionView(el, () => this.showImportAgain());
+    this.view = new PracticeSessionView(
+      el,
+      () => this.showImportAgain(),
+      () => this.onTuneFinished(true),
+    );
     this.playAlong = new PlayAlongView(el.playAlong, {
       onRunEnded: () => this.metronome.cancelPending(),
+      onRunFinished: (completed) => this.onTuneFinished(completed),
       onPlayAgain: () => {
         if (this.lastRun) void this.startPlayAlong(this.lastRun);
       },
@@ -150,7 +189,15 @@ export class AbcPracticeUi {
 
     this.el.importBtn.addEventListener('click', () => this.el.fileInput.click());
     this.el.fileInput.addEventListener('change', () => void this.loadSelectedFile());
-    this.el.tuneSelect.addEventListener('change', () => this.refresh());
+    this.el.tuneSelect.addEventListener('change', () => {
+      this.cancelAutoNext();
+      this.refresh();
+    });
+    this.el.tunePrev.addEventListener('click', () => this.stepTune(-1));
+    this.el.tuneNext.addEventListener('click', () => this.stepTune(1));
+    this.el.autoNextCheckbox.addEventListener('change', () => {
+      if (!this.el.autoNextCheckbox.checked) this.cancelAutoNext();
+    });
     this.el.transposeSelect.addEventListener('change', () => this.refresh());
     this.el.startBtn.addEventListener('click', () => this.start());
 
@@ -183,7 +230,7 @@ export class AbcPracticeUi {
     });
 
     this.el.startBtn.disabled = true;
-    this.setStyle('play-along');
+    this.setStyle('wait');
   }
 
   // --- Import ----------------------------------------------------------------
@@ -194,6 +241,7 @@ export class AbcPracticeUi {
     this.el.fileInput.value = '';
     if (!file) return;
 
+    this.cancelAutoNext();
     this.el.fileName.textContent = file.name;
     if (file.size > MAX_ABC_FILE_BYTES) {
       this.showLoadError(`"${file.name}" is too large to be an ABC file.`);
@@ -237,6 +285,7 @@ export class AbcPracticeUi {
     this.fileWarnings = [];
     this.ready = undefined;
     this.el.tuneField.hidden = true;
+    this.el.tuneBar.hidden = true;
     this.el.summary.textContent = '';
     this.el.warnings.replaceChildren();
     this.el.error.hidden = false;
@@ -290,6 +339,7 @@ export class AbcPracticeUi {
       }),
     );
     this.refreshStartState();
+    this.updateTuneBar();
   }
 
   private refreshStartState(): void {
@@ -376,6 +426,11 @@ export class AbcPracticeUi {
     this.commitTempoInput();
     this.el.error.hidden = true;
     this.el.configDetails.open = false;
+    this.cancelAutoNext();
+    this.active = true;
+    this.missedSession = false;
+    this.runTuneIndex = this.selectedTune()?.index;
+    this.runStyle = this.style;
 
     if (this.style === 'wait') {
       this.playAlong.end();
@@ -401,6 +456,9 @@ export class AbcPracticeUi {
   private async startPlayAlong(settings: PlayAlongSettings): Promise<void> {
     if (this.starting) return;
     this.starting = true;
+    this.cancelAutoNext();
+    this.active = true;
+    this.missedSession = false;
     this.refreshStartState();
     try {
       this.view.end();
@@ -441,13 +499,105 @@ export class AbcPracticeUi {
   // --- Leaving a session -------------------------------------------------------------
 
   private showImportAgain(): void {
+    this.cancelAutoNext();
+    this.active = false;
     this.view.end();
     this.el.configDetails.open = true;
   }
 
   private showSettingsAgain(): void {
+    this.cancelAutoNext();
+    this.active = false;
     this.playAlong.end();
     this.el.configDetails.open = true;
+  }
+
+  // --- Several tunes in one file ------------------------------------------------------
+
+  /** Shows which tune of the file is selected ("Tune 2 of 5"), and whether there is a previous/next one. Only for a file with more than one tune. */
+  private updateTuneBar(): void {
+    const tune = this.selectedTune();
+    const several = tune !== undefined && this.tunes.length >= 2;
+    this.el.tuneBar.hidden = !several;
+    if (!several) return;
+    this.el.tuneTitle.textContent = tune.title || 'Untitled';
+    this.el.tunePrev.disabled = adjacentPracticableTune(this.tunes, tune.index, -1) === undefined;
+    this.el.tuneNext.disabled = adjacentPracticableTune(this.tunes, tune.index, 1) === undefined;
+    this.updateCountdownText();
+  }
+
+  /** The "Tune 2 of 5" line and the Next button's label, which carries the countdown while the next tune is about to start by itself. */
+  private updateCountdownText(): void {
+    const tune = this.selectedTune();
+    if (!tune) return;
+    const position = `Tune ${this.tunes.indexOf(tune) + 1} of ${this.tunes.length}`;
+    const counting = this.autoNextTimer !== undefined;
+    this.el.tuneCount.textContent = counting ? `${position} · finished` : position;
+    this.el.tuneNext.textContent = counting ? `Next in ${this.autoNextRemainingS} s ›` : 'Next ›';
+  }
+
+  /** Previous/Next: moves to the neighbouring tune that has notes, starting it at once if a practice is under way. */
+  private stepTune(direction: 1 | -1): void {
+    const current = this.selectedTune();
+    if (!current) return;
+    const target = adjacentPracticableTune(this.tunes, current.index, direction);
+    if (target) this.goToTune(target, this.active);
+  }
+
+  /**
+   * Selects `tune` (the preview, warnings and tempo follow, as when picking it in the panel) and,
+   * if `start`, begins it in the current practice style. A tempo the player had set is kept for
+   * the next tune when it counts the same beat; otherwise the tune's own written tempo is used.
+   * A tune that cannot be practiced (a note out of range) opens the settings panel to say why.
+   */
+  private goToTune(tune: AbcTune, start: boolean): void {
+    this.cancelAutoNext();
+    const kept =
+      this.ready && this.tempoBpm !== this.writtenTempo(this.ready.piece)
+        ? { bpm: this.tempoBpm, unit: this.el.tempo.unit.textContent }
+        : undefined;
+    this.el.tuneSelect.value = String(tune.index);
+    this.refresh();
+    if (kept && this.ready && this.el.tempo.unit.textContent === kept.unit) this.setTempo(kept.bpm);
+    if (!start) return;
+    if (this.ready) {
+      this.start();
+    } else {
+      this.active = false;
+      this.view.end();
+      this.playAlong.end();
+      this.el.configDetails.open = true;
+    }
+  }
+
+  /**
+   * A tune ended: by playing it through (a Wait-for-me piece complete, or a play-along that
+   * reached its last note) or, for a play-along, by Stop. Carries on to the next tune of the
+   * file after a short pause -- long enough to read "Piece complete!", longer for the
+   * play-along's list of misses -- unless the switch is off, the run was stopped, or the
+   * session was "practice the notes I missed". The countdown is shown on the Next button and
+   * any other action (Next/Previous, Play again, Change settings, unticking the switch) cancels it.
+   */
+  private onTuneFinished(completed: boolean): void {
+    if (!completed || this.missedSession || !this.el.autoNextCheckbox.checked) return;
+    if (this.runTuneIndex === undefined) return;
+    const next = adjacentPracticableTune(this.tunes, this.runTuneIndex, 1);
+    if (!next) return;
+    this.cancelAutoNext();
+    this.autoNextRemainingS = this.runStyle === 'wait' ? 3 : 10;
+    this.autoNextTimer = window.setInterval(() => {
+      this.autoNextRemainingS -= 1;
+      if (this.autoNextRemainingS <= 0) this.goToTune(next, true);
+      else this.updateCountdownText();
+    }, 1000);
+    this.updateCountdownText();
+  }
+
+  private cancelAutoNext(): void {
+    if (this.autoNextTimer === undefined) return;
+    window.clearInterval(this.autoNextTimer);
+    this.autoNextTimer = undefined;
+    this.updateCountdownText();
   }
 
   /** From the results card: an untimed Wait-for-me session over just the notes that were missed. */
@@ -456,6 +606,8 @@ export class AbcPracticeUi {
     if (!run) return;
     const notes = notesAtIndices(run.piece, noteIndices);
     if (notes.length === 0) return;
+    this.cancelAutoNext();
+    this.missedSession = true;
     this.playAlong.end();
     // The piece is passed for its spelling (B♭, not A#); `score: false` keeps the plain single-note staff, since the bars in between are being skipped.
     this.view.begin(notes, run.piece, {

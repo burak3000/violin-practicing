@@ -1,4 +1,4 @@
-import { app, BrowserWindow, session } from 'electron';
+import { app, BrowserWindow, ipcMain, powerSaveBlocker, session } from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 
@@ -25,6 +25,34 @@ function configureMediaPermissions(): void {
   );
 }
 
+// Keep the display on while the renderer is capturing audio. A practice session
+// is mostly looking at the screen with both hands on the violin, so no mouse or
+// keyboard input arrives and the OS would turn the display off at its normal
+// timeout, in the middle of a piece. The renderer (src/keep-awake.ts, via the
+// preload bridge) asks for this when capture starts and releases it when it
+// stops; nothing changes in the user's OS power settings, and the OS behaves
+// normally again as soon as the blocker is released or the app quits.
+let displayBlockerId: number | undefined;
+
+function setDisplayAwake(on: boolean): void {
+  if (on) {
+    if (displayBlockerId === undefined || !powerSaveBlocker.isStarted(displayBlockerId)) {
+      displayBlockerId = powerSaveBlocker.start('prevent-display-sleep');
+    }
+  } else if (displayBlockerId !== undefined) {
+    if (powerSaveBlocker.isStarted(displayBlockerId)) {
+      powerSaveBlocker.stop(displayBlockerId);
+    }
+    displayBlockerId = undefined;
+  }
+}
+
+ipcMain.on('keep-screen-awake:set', (event, on: unknown) => {
+  // Only our own window may ask, and only with a real boolean.
+  if (typeof on !== 'boolean' || BrowserWindow.fromWebContents(event.sender) === null) return;
+  setDisplayAwake(on);
+});
+
 const createWindow = () => {
   // Create the browser window.
   const mainWindow = new BrowserWindow({
@@ -34,6 +62,13 @@ const createWindow = () => {
       preload: path.join(__dirname, 'preload.js'),
     },
   });
+
+  // A page reload or a renderer crash stops its capture without the renderer
+  // getting to say so; release the blocker then, so the screen can sleep again.
+  // (A reloaded page starts capture afresh and asks again.)
+  mainWindow.webContents.on('did-start-loading', () => setDisplayAwake(false));
+  mainWindow.webContents.on('render-process-gone', () => setDisplayAwake(false));
+  mainWindow.on('closed', () => setDisplayAwake(false));
 
   // and load the index.html of the app.
   if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {

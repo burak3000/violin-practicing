@@ -1,0 +1,69 @@
+X:1
+T:P5-01 Finger blocks on every string - D major
+M:4/4
+L:1/4
+Q:1/4=56
+N:5th position, D major. Fingers per string -- G: E F# G A | D: B C# D E | A: F# G A B | E: C# D E F#.
+N:In 5th position the 3rd finger plays an octave above its own open string, and the 1st finger plays where the 3rd finger played in 3rd position.
+N:Move the thumb slightly under the neck so the hand can reach; let the elbow swing a little to the front. The E-string top note (F#6, 1480 Hz) is the highest the app will hear.
+K:D
+!1!E !2!F !3!G !4!A | !3!G !2!F !1!E z |
+!1!B !2!c !3!d !4!e | !3!d !2!c !1!B z |
+!1!f !2!g !3!a !4!b | !3!a !2!g !1!f z |
+!1!c' !2!d' !3!e' !4!f' | !3!e' !2!d' !1!c'2 |]
+
+X:2
+T:P5-02 D major scale in 5th position - all four strings
+M:4/4
+L:1/4
+Q:1/4=60
+N:5th position, D major, G-D-A-E strings: the whole scale without leaving the position, up and back down.
+N:E4 to F#6 without leaving 5th position.
+K:D
+!1!E !2!F !3!G !4!A | !1!B !2!c !3!d !4!e | !1!f !2!g !3!a !4!b | !1!c' !2!d' !3!e' !4!f' |
+!3!e' !2!d' !1!c' !4!b | !3!a !2!g !1!f !4!e | !3!d !2!c !1!B !4!A | !3!G !2!F !1!E2 |]
+
+X:3
+T:P5-03 Finding 5th position from 3rd - A string, D major
+M:4/4
+L:1/4
+Q:1/4=50
+N:Bars 1 and 3: the three first notes in 3rd position (D E F#, fingers 1 2 3). Bars 2 and 4: 5th position, whose 1st finger lands on the same F# the 3rd finger just played, then G A (and B).
+N:Last bar: open A, then the 3rd finger in 5th position -- an exact octave above (A4-A5); it also matches the harmonic at the middle of the string.
+K:D
+!1!d !2!e !3!f z | !1!f !2!g !3!a z |
+!1!d !2!e !3!f z | !1!f !2!g !3!a !4!b |
+!0!A z !3!a z |]
+
+X:4
+T:P5-04 Anchored fingers and skips - A string, D major
+M:4/4
+L:1/4
+Q:1/4=56
+N:5th position, A string, D major: F# G A B (fingers 1 2 3 4).
+N:Four patterns, two bars each: all intervals (1-3-2-4-3-1-4-2), first finger anchored, fourth finger anchored, then the paired skips 1-3 and 2-4. Keep the fingers you are not using hovering just above the string, shaped as they are on it.
+K:D
+!1!f !3!a !2!g !4!b | !3!a !1!f !4!b !2!g |
+!1!f !2!g !1!f !3!a | !1!f !4!b !1!f z |
+!4!b !3!a !4!b !2!g | !4!b !1!f !4!b z |
+!1!f !3!a !1!f !3!a | !2!g !4!b !2!g !4!b |]
+
+X:5
+T:P5-05 Ode to Joy in 5th position
+M:4/4
+L:1/8
+Q:1/4=72
+N:A major, A5-E6, the same pitches as P4-06 but fingered in 5th position: A and B with fingers 3 and 4 on the A string, then C# D E with fingers 1-3 on the E string.
+K:A
+!1!c'2 !1!c'2 !2!d'2 !3!e'2 | !3!e'2 !2!d'2 !1!c'2 !4!b2 | !3!a2 !3!a2 !4!b2 !1!c'2 | !1!c'3!4!b !4!b4 |
+!1!c'2 !1!c'2 !2!d'2 !3!e'2 | !3!e'2 !2!d'2 !1!c'2 !4!b2 | !3!a2 !3!a2 !4!b2 !1!c'2 | !4!b3!3!a !3!a4 |]
+
+X:6
+T:P5-06 Finger drops, neighbouring pairs - A string, D major
+M:4/4
+L:1/8
+Q:1/4=54
+N:5th position, A string, D major: F# G A B (fingers 1 2 3 4).
+N:Finger drops: fingers 1-2, then 2-3, then 3-4 alternate, one bar each. Keep the finger action in the base joints (the hand stays still), keep the fingers close to the string and the same shape when lifted, and use only the pressure that keeps the note clear. The last bar runs 1-2-3-4-3-2-1 with a rest to let go of any tension.
+K:D
+!1!f!2!g !1!f!2!g !1!f!2!g !1!f!2!g | !2!g!3!a !2!g!3!a !2!g!3!a !2!g!3!a | !3!a!4!b !3!a!4!b !3!a!4!b !3!a!4!b | !1!f!2!g !3!a!4!b !3!a!2!g !1!fz |]

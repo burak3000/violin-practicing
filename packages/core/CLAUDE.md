@@ -826,6 +826,16 @@ src/notation/staff-glyphs.ts [--opentype <opentype.js module>]` (the font, its
   across all 15 key signatures, the time signatures, every note value and rest,
   beam shapes, tuplets, ties, ledger lines, bar lines and real tunes.
 
+## Several tunes in one file: `adjacentPracticableTune` (`abc/abc-practice.ts`)
+
+A practice session is one tune; a file can hold many (an exercise book, `monti-czardas.abc`'s six
+sections). `adjacentPracticableTune(tunes, currentIndex, 1 | -1)` returns the next/previous tune **in file
+order that has notes** (a tune of only rests or an empty one is skipped), `undefined` past either end or for
+an unknown index. `currentIndex` is an `AbcTune.index`. It does **not** check the violin's range: a tune that
+is out of range is still returned, and choosing it reports that the usual way. The desktop ABC tab uses it for
+its Previous/Next buttons and for carrying on when a tune ends (see `apps/desktop/CLAUDE.md`, "Several tunes
+in one file"); mobile does not use it yet. Tests: 4 in `abc-practice.test.ts`.
+
 ## Finger numbers (`notation/fingering.ts`, parser `!1!`..`!4!`)
 
 ABC practice can show which violin finger plays each note (0 = open string, 1-4),

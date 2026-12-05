@@ -42,14 +42,14 @@
       hidden
     >
       <span class="note-display-label">Show notes as</span>
-      <button id="note-display-letters" type="button" class="note-display-btn" aria-pressed="true">
+      <button id="note-display-letters" type="button" class="note-display-btn" aria-pressed="false">
         Letters
       </button>
-      <button id="note-display-staff" type="button" class="note-display-btn" aria-pressed="false">
+      <button id="note-display-staff" type="button" class="note-display-btn" aria-pressed="true">
         Staff
       </button>
       <label class="note-display-label drilling-option">
-        <input type="checkbox" id="drilling-checkbox" checked />
+        <input type="checkbox" id="drilling-checkbox" />
         Drill missed notes
       </label>
       <label
@@ -251,11 +251,11 @@
             id="abc-style-play-along"
             type="button"
             class="note-display-btn"
-            aria-pressed="true"
+            aria-pressed="false"
           >
             Play along
           </button>
-          <button id="abc-style-wait" type="button" class="note-display-btn" aria-pressed="false">
+          <button id="abc-style-wait" type="button" class="note-display-btn" aria-pressed="true">
             Wait for me
           </button>
         </div>
@@ -330,6 +330,22 @@
           <button id="abc-start-btn" type="button" disabled>Start play-along</button>
         </div>
       </details>
+
+      <!-- A file with several tunes (an exercise book): which one is on, previous/next, and the
+           "carry on when this one ends" switch. Shown only for such a file; it stays on screen
+           while practicing (the Tune picker above is hidden with the collapsed panel). -->
+      <div class="abc-tune-bar" id="abc-tune-bar" hidden>
+        <button id="abc-tune-prev" type="button" class="abc-tune-nav">‹ Previous</button>
+        <div class="abc-tune-current" aria-live="polite">
+          <span class="abc-tune-count" id="abc-tune-count"></span>
+          <span class="abc-tune-title" id="abc-tune-title"></span>
+        </div>
+        <button id="abc-tune-next" type="button" class="abc-tune-nav">Next ›</button>
+        <label class="abc-click-field abc-autonext">
+          <input type="checkbox" id="abc-autonext-checkbox" checked />
+          Carry on to the next tune when this one ends
+        </label>
+      </div>
 
       <!-- Wait for me: the untimed session (also where "practice missed notes" runs). -->
       <div class="pp-session" id="abc-session" hidden>
