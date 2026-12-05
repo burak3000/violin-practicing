@@ -107,6 +107,9 @@ import type { NoteDisplay } from './src/practice/PracticeParts';
  * `performance.now()` reading) is the clock the run is timed by, so it must
  * stay on that clock. The rest is plumbing for the new settings/results actions.
  */
+/** "Drill missed notes" starts off (the same default as desktop). The controllers are told at construction. */
+const DRILL_MISSED_NOTES_BY_DEFAULT = false;
+
 export default function App() {
   // Boot-time eager setup (Phase 8): configuring the recording session is
   // harmless before permission is granted (see
@@ -178,10 +181,10 @@ export default function App() {
 
   // Letters vs. staff for the target note: one preference for both practice
   // screens. Not persisted (v1 has no persistence by decision), so it resets
-  // to "Letters" on each launch.
-  const [noteDisplay, setNoteDisplay] = useState<NoteDisplay>('letters');
-  // Drilling on/off, likewise one preference for both practice screens (not persisted; on by default).
-  const [drilling, setDrilling] = useState(true);
+  // to "Staff" on each launch.
+  const [noteDisplay, setNoteDisplay] = useState<NoteDisplay>('staff');
+  // Drilling on/off, likewise one preference for both practice screens (not persisted; off by default).
+  const [drilling, setDrilling] = useState(DRILL_MISSED_NOTES_BY_DEFAULT);
   // Finger numbers on ABC pieces: live-switchable, on by default, not persisted.
   const [fingers, setFingers] = useState(true);
 
@@ -204,6 +207,7 @@ export default function App() {
   const ppControllerRef = useRef<PlayingPracticeController | undefined>(undefined);
   if (!ppControllerRef.current) {
     ppControllerRef.current = new PlayingPracticeController({ onChange: setPpViewState });
+    ppControllerRef.current.setDrillingEnabled(DRILL_MISSED_NOTES_BY_DEFAULT);
   }
 
   // ABC Notation practice: same construct-once-in-a-ref pattern as the
@@ -218,6 +222,7 @@ export default function App() {
     abcControllerRef.current = new AbcPracticeController(pickAbcFile, {
       onChange: setAbcViewState,
     });
+    abcControllerRef.current.setDrillingEnabled(DRILL_MISSED_NOTES_BY_DEFAULT);
   }
 
   const controllerRef = useRef<MicCaptureController | undefined>(undefined);

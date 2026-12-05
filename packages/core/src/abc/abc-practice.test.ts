@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { parseAbc } from './abc-parser.js';
-import { abcPracticeSummary, abcTuneLabel, buildAbcPracticeSequence } from './abc-practice.js';
+import {
+  abcPracticeSummary,
+  abcTuneLabel,
+  adjacentPracticableTune,
+  buildAbcPracticeSequence,
+} from './abc-practice.js';
 import { PracticeSessionController } from '../practice/practice-session-controller.js';
 import { staffSpellingOf } from '../sequence/sequence-generator.js';
 import { generatePlayingPracticeSequence } from '../sequence/sequence-generator.js';
@@ -140,6 +145,57 @@ describe('buildAbcPracticeSequence: range handling refuses rather than drops', (
   it('respects a caller-supplied frequency ceiling', () => {
     const result = buildAbcPracticeSequence(tuneOf("a'"), { maxFrequencyHz: 800 });
     expect(result.status).toBe('out-of-range');
+  });
+});
+
+describe('adjacentPracticableTune', () => {
+  const book = parseAbc(
+    [
+      'X:1',
+      'T:One',
+      'K:C',
+      'C D',
+      '',
+      'X:2',
+      'T:Empty',
+      'K:C',
+      'z4',
+      '',
+      'X:3',
+      'T:Three',
+      'K:C',
+      'E F',
+      '',
+      'X:4',
+      'T:Four',
+      'K:C',
+      'G A',
+      '',
+    ].join('\n'),
+  );
+
+  it('parses the book as four tunes, the second without notes', () => {
+    expect(book.tunes.map((t) => t.title)).toEqual(['One', 'Empty', 'Three', 'Four']);
+    expect(book.tunes[1]!.voices.every((v) => v.notes.length === 0)).toBe(true);
+  });
+
+  it('steps forward through the file in order, skipping a tune with no notes', () => {
+    expect(adjacentPracticableTune(book.tunes, 0, 1)?.title).toBe('Three');
+    expect(adjacentPracticableTune(book.tunes, 2, 1)?.title).toBe('Four');
+    expect(adjacentPracticableTune(book.tunes, 1, 1)?.title).toBe('Three');
+  });
+
+  it('steps backward the same way', () => {
+    expect(adjacentPracticableTune(book.tunes, 3, -1)?.title).toBe('Three');
+    expect(adjacentPracticableTune(book.tunes, 2, -1)?.title).toBe('One');
+  });
+
+  it('returns undefined past either end, for a single tune, and for an unknown index', () => {
+    expect(adjacentPracticableTune(book.tunes, 3, 1)).toBeUndefined();
+    expect(adjacentPracticableTune(book.tunes, 0, -1)).toBeUndefined();
+    expect(adjacentPracticableTune(book.tunes.slice(0, 1), 0, 1)).toBeUndefined();
+    expect(adjacentPracticableTune(book.tunes, 99, 1)).toBeUndefined();
+    expect(adjacentPracticableTune([], 0, 1)).toBeUndefined();
   });
 });
 

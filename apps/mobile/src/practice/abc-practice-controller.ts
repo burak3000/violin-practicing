@@ -239,7 +239,7 @@ export class AbcPracticeController {
   private transposeSemitones = 0;
   private loadError: string | undefined;
 
-  private style: AbcPracticeStyle = 'play-along';
+  private style: AbcPracticeStyle = 'wait';
   private countInBars: AbcCountInBars = 1;
   private showFingers = true;
   /** The user's tempo, or undefined for "as written". Reset whenever the file, tune or transposition changes. */

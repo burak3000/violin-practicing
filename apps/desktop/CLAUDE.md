@@ -24,7 +24,7 @@ Phase 0 left this as a placeholder window. Phase 3 (see the plan's Phase 3 secti
 
 **ABC Notation practice (added after Phase 8, at the user's request):** a third mode tab, "ABC Notation", imports an ABC sheet-music file and practices its notes in order through the same session machinery as Playing Practice. New files: `src/abc-practice-ui.ts` (the import/preview UI) and `src/practice-session-view.ts` (the session half of `PlayingPracticeUi`, **extracted unchanged** so both modes share it); `playing-practice-ui.ts` now only owns the sequence-config controls and delegates the session to the view. `index.html`/`index.css`/`renderer.ts` gained the tab, the `#abc-practice` section (its own `abc-*` element ids, reusing the `pp-*` classes) and the bindings. Parsing and the sequence conversion are `packages/core`'s `parseAbc`/`buildAbcPracticeSequence` (see `packages/core/CLAUDE.md`'s "ABC notation"). See "ABC Notation practice" below.
 
-**ABC tempo, beats and play-along (added after the ABC mode, at the user's request):** the ABC tab now has two practice styles. **Play along** (default) is a timed run: a metronome clicks at the tempo, the piece advances on the beat, each note must be in tune _and_ on time, and the missed notes are listed at the end (no Drilling). **Wait for me** is the previous untimed flow, now with real notation (key signature, accidentals only where needed, flat names). Tempo and meter are read from the file, the tempo is adjustable in the UI without touching the file. New files: `src/play-along-view.ts` (the run screen + results card), `src/score-view.ts` (draws core's sheet-music layout and recolours notes/moves a playhead without redrawing), `src/audio/metronome.ts` (the audible click); `abc-practice-ui.ts`, `practice-session-view.ts`, `renderer.ts`, `index.html`, `index.css` changed. The timing, scoring and wording are `packages/core`'s `PlayAlongRunner` (see its "Timed play-along" section); the layout is core's `sizeScore`/`scoreLayoutToSvg`. See "ABC tempo, beats and play-along" below.
+**ABC tempo, beats and play-along (added after the ABC mode, at the user's request):** the ABC tab now has two practice styles. **Play along** (the default until 2026-12-05; **Wait for me** is now) is a timed run: a metronome clicks at the tempo, the piece advances on the beat, each note must be in tune _and_ on time, and the missed notes are listed at the end (no Drilling). **Wait for me** is the previous untimed flow, now with real notation (key signature, accidentals only where needed, flat names). Tempo and meter are read from the file, the tempo is adjustable in the UI without touching the file. New files: `src/play-along-view.ts` (the run screen + results card), `src/score-view.ts` (draws core's sheet-music layout and recolours notes/moves a playhead without redrawing), `src/audio/metronome.ts` (the audible click); `abc-practice-ui.ts`, `practice-session-view.ts`, `renderer.ts`, `index.html`, `index.css` changed. The timing, scoring and wording are `packages/core`'s `PlayAlongRunner` (see its "Timed play-along" section); the layout is core's `sizeScore`/`scoreLayoutToSvg`. See "ABC tempo, beats and play-along" below.
 
 **Explicitly not done here** (later phases, per the plan): no persistence wiring, no cross-platform conformance suite inside this package, and no richer reconnect workflow beyond the now-confirmed visible "Input device disconnected." error state (e.g. a dedicated reconnect button or auto-retry flow).
 
@@ -38,11 +38,16 @@ apps/desktop/
     main.ts                       Electron main process. Phase 3 addition: session
                                    permission handlers so getUserMedia's 'media'
                                    permission request is actually granted (Electron
-                                   denies all permission requests by default).
-    preload.ts                    Still empty -- no IPC needed yet (everything Phase 3
-                                   needs, getUserMedia/AudioContext/AudioWorklet, is a
-                                   normal renderer-side Web API, no main-process bridge
-                                   required).
+                                   denies all permission requests by default). Also the
+                                   keep-screen-awake handler (see "Keep the screen on
+                                   while capturing" below).
+    preload.ts                    Exposes exactly one function to the page,
+                                   window.violinDesktop.setKeepScreenAwake(on), over
+                                   contextBridge (not ipcRenderer itself). Everything
+                                   else the renderer needs (getUserMedia/AudioContext/
+                                   AudioWorklet) is a normal Web API with no bridge.
+    keep-awake.ts                 Renderer-side wrapper for that bridge; a no-op when
+                                   window.violinDesktop is absent (plain browser tab).
     renderer.ts                   Phase 5: the real Finger Tuner UI. Wires
                                    device-enumeration.ts + capture-pipeline.ts +
                                    packages/core's analyzeTunerReading +
@@ -400,7 +405,7 @@ A missed note drills that note and its array-neighbors **in the tune** exactly a
 
 ### Letters / Staff display (added after the ABC mode)
 
-A **"Show notes as: Letters | Staff"** toggle sits under the mode tabs on the two practice tabs (hidden on Finger Tuner; one setting shared by both practice modes, kept in `renderer.ts`, **not persisted** -- v1 has no persistence by decision -- so it resets to Letters each launch). In Staff mode the big letter name is replaced by a **full-width** treble-clef staff drawn as inline SVG (`src/staff-svg.ts`, from `packages/core`'s `layoutStaff` and embedded Bravura glyphs -- see `packages/core/CLAUDE.md`'s "Staff notation"): the target in near-black, and, in ABC mode, **as many of the following notes as fit across the window** lighter (a 1280px-wide window shows the target plus eleven; the target stays put as the piece advances; the "Next:" text line is hidden then). The "Hearing X (+Nc from target)" feedback line stays in letters either way -- it describes what was _detected_, not the sheet.
+A **"Show notes as: Letters | Staff"** toggle sits under the mode tabs on the two practice tabs (hidden on Finger Tuner; one setting shared by both practice modes, kept in `renderer.ts`, **not persisted** -- v1 has no persistence by decision -- so it resets to Staff each launch -- Staff is the default since 2026-12-05). In Staff mode the big letter name is replaced by a **full-width** treble-clef staff drawn as inline SVG (`src/staff-svg.ts`, from `packages/core`'s `layoutStaff` and embedded Bravura glyphs -- see `packages/core/CLAUDE.md`'s "Staff notation"): the target in near-black, and, in ABC mode, **as many of the following notes as fit across the window** lighter (a 1280px-wide window shows the target plus eleven; the target stays put as the piece advances; the "Next:" text line is hidden then). The "Hearing X (+Nc from target)" feedback line stays in letters either way -- it describes what was _detected_, not the sheet.
 
 `PracticeSessionView.setNoteDisplay()` does the switching (it caches the notes it last drew, so toggling mid-session redraws instantly, and a banner pause keeps showing the just-played note like the letter does); `PlayingPracticeUi`/`AbcPracticeUi` pass it through. `index.html` gained `#note-display` and one `.pp-staff` container per mode (`#pp-staff`, `#abc-staff`).
 
@@ -433,7 +438,7 @@ The user asked for "tempo and beats" in ABC practice, with flats and sharps hand
 The ABC panel (`#abc-practice`), after a file is imported:
 
 1. The preview summary now also names the tempo when the file gives one (`Ode to Joy · key D · 4/4 · ♩ = 100`).
-2. **Practice style**: **Play along** (default) | **Wait for me**, with a one-line description under it. Wait for me is the untimed flow, behaviorally unchanged.
+2. **Practice style**: **Play along** | **Wait for me** (default), with a one-line description under it. Wait for me is the untimed flow, behaviorally unchanged.
 3. **Play-along settings** (only for Play along; disabled until a piece is ready):
    - **Tempo ♩ = N**: a number field (20-300), -/+ buttons (1 bpm), and a slider covering a quarter to double the written tempo (within 20-300). The symbol is the beat unit of the file's tempo (`beatUnitSymbol`: `♩`, `♩.`, `♪`, or a fraction). A hint gives the percentage of the written tempo ("80% of the written tempo"), and says so when the file has no tempo marking ("(This file has no tempo marking; starting at ♩ = 80.)") or no time signature ("(No time signature in this file; assuming 4/4.)"). A **"Reset to written tempo (♩ = 100)"** button appears only while the tempo differs.
    - **Count-in**: One bar (default) | Two bars | None, as `countInBeatsForBars(piece, bars)` (a piece with a pickup counts "1 2 3" and comes in on the pickup, not "4 1 2 3").
@@ -505,7 +510,19 @@ Short sine ticks (1000 Hz, 1500 Hz and louder on the downbeat, 40 ms, instant at
 
 ## Drilling as an option
 
-A **Drill missed notes** checkbox (`#drilling-checkbox`, default on, not persisted) sits in the note-display bar, shared by Playing Practice and ABC Wait for me (the play-along never drills). With it off, `PracticeSessionView.applyResult` turns a failed attempt (timeout or "Having trouble?") into an immediate `skipDrill()`, shows the neutral "Moving on" banner and carries on with the next note (the sequence completes if it was the last); `packages/core` is untouched. Changing it mid-drill lets the current drill finish; it applies from the next miss.
+A **Drill missed notes** checkbox (`#drilling-checkbox`, default off since 2026-12-05, not persisted; note that under "No moving on" below a Wait-for-me note cannot currently be failed, so the box has no visible effect) sits in the note-display bar, shared by Playing Practice and ABC Wait for me (the play-along never drills). With it off, `PracticeSessionView.applyResult` turns a failed attempt (timeout or "Having trouble?") into an immediate `skipDrill()`, shows the neutral "Moving on" banner and carries on with the next note (the sequence completes if it was the last); `packages/core` is untouched. Changing it mid-drill lets the current drill finish; it applies from the next miss.
+
+## Several tunes in one file (added after the position exercises)
+
+A session practices **one** tune. An exercise book such as `abc-music/positions/slides-1st-to-3rd-all-strings.abc` (fourteen tunes: three per string plus two all-strings passes) used to show only its first tune after import: the Tune picker lives in the settings panel, which collapses on Start, and nothing happened when a tune ended. Now, for a file with more than one tune:
+
+- A **tune bar** (`#abc-tune-bar`, outside the collapsible panel so it stays on screen) shows "Tune 2 of 5" and the title, with **Previous / Next** (they select the neighbouring tune that has notes, and start it at once if a practice is under way, otherwise only change the selection) and a **"Carry on to the next tune when this one ends"** checkbox (on by default, not persisted).
+- When a tune **finishes** (a Wait-for-me piece reaches "Piece complete!", or a play-along reaches its end on its own), the next tune starts by itself after a pause: **3 s** for Wait for me, **10 s** for the play-along (so its list of misses can be read). The countdown is on the Next button ("Next in 8 s ›", and the line above reads "Tune 1 of 5 · finished"). Pressing Next starts it at once; unticking the box, Previous, Play again, Change settings, Practice another piece, importing or picking another tune all cancel it.
+- It never carries on after **Stop**, after a **"practice the notes I missed"** session, or after the **last** tune of the file. A next tune that cannot be practiced (a note out of range) reopens the settings panel to say why. A tempo the player had set carries to the next tune when it counts the same beat; otherwise the tune's own written tempo is used.
+
+Wiring: `AbcPracticeUi` (`goToTune`, `stepTune`, `onTuneFinished`, `cancelAutoNext`); the two completion hooks are `PracticeSessionView`'s new optional third constructor argument `onComplete` (called once per session) and `PlayAlongViewActions.onRunFinished(completed)` (not called when the screen is discarded with `end()`); the stepping rule is `packages/core`'s `adjacentPracticableTune` (shared, tested, ready for mobile).
+
+**Verified** in a real browser DOM against the Vite dev server (a temporary `window` handle on `AbcPracticeUi`, since removed; synthetic pitch frames with synthetic timestamps for Wait for me, real-time silent frames for the play-along): import shows the bar with "Tune 1 of 5" and all five tunes in the picker; Previous/Next start the neighbouring tune immediately and disable at the ends; a full Wait-for-me pass of the first tune shows "Piece complete!", counts 3-2-1 and starts the second tune on its own; the last tune finishes without carrying on; a play-along run shows its results with a 10 s countdown, Next starts the next run, unticking the checkbox cancels the countdown; Stop and a finished "practice the missed notes" session do not carry on. **Not verified:** the packaged app, a real violin, and **mobile** (not changed: it still plays one tune per import and picks with its tune chips; `adjacentPracticableTune` is there for it). Also learned: Vite pre-bundles `@violin/core` in dev, so a **new core export needs the dev server restarted with `node_modules/.vite` cleared** or the renderer fails with "does not provide an export named ...".
 
 ## ABC finger numbers (added after the Csardas example)
 
@@ -584,6 +601,15 @@ Two separate things had to be added, both required, neither sufficient alone:
 2. **`forge.config.ts`**: `packagerConfig.extendInfo.NSMicrophoneUsageDescription`. macOS requires this Info.plist key before it will even show the OS-level mic-permission prompt to the user — without it, the OS denies access before the app (or Electron's own permission handler above) gets a say. `extendInfo` is a no-op on non-macOS packaging targets, so it's set unconditionally rather than gated per-platform.
 
 Neither of these was exercised against a real permission grant in this environment (no interactive session to click "Allow" on the OS prompt) — see "Verification" below.
+
+## Keep the screen on while capturing (added after the position exercises)
+
+A practice session is mostly looking at the screen with both hands on the violin, so no mouse or keyboard input arrives and the OS turned the display off at its normal timeout mid-piece (reported on Windows). The fix is in the app, not in the user's OS power settings: while capture is `starting`, `running` or `self-test`, the renderer asks the main process to hold a display wake blocker, and releases it on `stopped`/`error`/`idle`.
+
+- **Path:** `renderer.ts`'s `renderCaptureState` → `keep-awake.ts`'s `setKeepScreenAwake` (sends only on a change) → `preload.ts`'s `window.violinDesktop.setKeepScreenAwake` (`contextBridge`) → `ipcMain.on('keep-screen-awake:set')` in `main.ts` → Electron's `powerSaveBlocker.start('prevent-display-sleep')`.
+- **The handler only accepts a boolean from our own window.** The blocker is also released on `did-start-loading` (a page reload) and `render-process-gone` (a renderer crash) and when the window closes, because capture dies silently in those cases and the renderer never gets to say so; a reloaded page asks again when it starts capture. The OS releases the blocker itself when the app quits.
+- **Not covered:** an OS lock timeout set by group policy, and the mobile app (it still lets the phone's own auto-lock run; `expo-keep-awake` would be the way, a new native dependency).
+- **Verified (Windows, 2026-12-04):** the real Electron app driven over the DevTools protocol with a temporary debug port: the bridge is present, starting the self-test takes a blocker (`powerSaveBlocker.isStarted` true), stopping releases it. **Not verified:** that Windows actually keeps the display on over a full timeout (`powercfg /requests` needs admin), and macOS/Linux.
 
 ## Multichannel input and the worklet clock (first real-hardware test, 2026-09-15)
 

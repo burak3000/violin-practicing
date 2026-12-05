@@ -83,6 +83,8 @@ export interface PlayAlongViewElements {
 export interface PlayAlongViewActions {
   /** The run ended (completed, or stopped): the owner should silence any click still queued. */
   onRunEnded(): void;
+  /** The run came to its end on its own (`completed`) or was stopped; not called when the screen is discarded with `end()`. */
+  onRunFinished?(completed: boolean): void;
   onPlayAgain(): void;
   /** Start an untimed Wait-for-me session over just the notes the player missed. */
   onPracticeMissed(noteIndices: readonly number[]): void;
@@ -97,7 +99,7 @@ export class PlayAlongView {
   private runner: PlayAlongRunner | undefined;
   private scoreView: ScoreView | undefined;
   private frameHandle: number | undefined;
-  private noteDisplay: NoteDisplay = 'letters';
+  private noteDisplay: NoteDisplay = 'staff';
   private ended = false;
 
   private dots: HTMLElement[] = [];
@@ -238,6 +240,7 @@ export class PlayAlongView {
     this.cancelFrame();
     this.actions.onRunEnded();
     this.render();
+    this.actions.onRunFinished?.(runner.completed);
   }
 
   // --- Painting ------------------------------------------------------------------

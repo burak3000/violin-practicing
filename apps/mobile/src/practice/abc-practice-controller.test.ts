@@ -439,9 +439,9 @@ function tempoOf(controller: AbcPracticeController) {
 }
 
 describe('AbcPracticeController: practice style and the tempo read from the file', () => {
-  it('defaults to Play along with a one-bar count-in', () => {
+  it('defaults to Wait for me, with a one-bar count-in ready for Play along', () => {
     const state = importState(importFor(TUNE_92).getViewState());
-    expect(state.style).toBe('play-along');
+    expect(state.style).toBe('wait');
     expect(state.countInBars).toBe(1);
   });
 
@@ -672,6 +672,7 @@ function playAlongHarness(abc: string, tweak?: (c: AbcPracticeController) => voi
     { nowMs: () => clock.now },
   );
   controller.loadText('t.abc', abc);
+  controller.setStyle('play-along'); // not the default: Wait for me is
   tweak?.(controller);
   controller.start();
   const state = controller.getViewState();
@@ -766,6 +767,7 @@ describe('AbcPracticeController: starting a play-along', () => {
     // 13,000 whole-note bars of 4/4: more metronome beats (52,000) than a plan allows (50,000).
     const controller = importFor(`X:1\nM:4/4\nL:1/4\nK:C\n${'C4|'.repeat(13_000)}\n`);
     expect(importState(controller.getViewState()).canStart).toBe(true);
+    controller.setStyle('play-along');
     controller.start();
     const state = importState(controller.getViewState());
     expect(state.error).toContain('cannot be played along');
@@ -797,8 +799,8 @@ describe('AbcPracticeController: a play-along run', () => {
 
   it('never pushes a view state per frame: only user actions reach onChange', () => {
     const h = playAlongHarness(TUNE_92);
-    // Starting the run pushed exactly one state (after the one that loaded the file)...
-    expect(h.changesAtStart).toBe(2);
+    // Starting the run pushed exactly one state (after loading the file and choosing Play along)...
+    expect(h.changesAtStart).toBe(3);
     expect(h.changes.at(-1)?.phase).toBe('play-along');
     // ...and a whole run's worth of frames, the finish included, pushed none.
     h.playAll();

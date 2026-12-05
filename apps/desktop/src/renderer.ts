@@ -38,6 +38,7 @@ import { AudioCaptureController, type CaptureState } from './audio/capture-pipel
 import type { WorkletAnalysisMessage } from './audio/worklet-messages.js';
 import { PlayingPracticeUi } from './playing-practice-ui.js';
 import { AbcPracticeUi } from './abc-practice-ui.js';
+import { setKeepScreenAwake } from './keep-awake.js';
 
 console.log(
   '[violin-practice/desktop] renderer booted (Phase 8: eager permission + audio warm-up)',
@@ -124,6 +125,12 @@ const abcPracticeUi = new AbcPracticeUi({
   fileName: byId<HTMLElement>('abc-file-name'),
   tuneField: byId<HTMLElement>('abc-tune-field'),
   tuneSelect: byId<HTMLSelectElement>('abc-tune-select'),
+  tuneBar: byId<HTMLElement>('abc-tune-bar'),
+  tunePrev: byId<HTMLButtonElement>('abc-tune-prev'),
+  tuneNext: byId<HTMLButtonElement>('abc-tune-next'),
+  tuneCount: byId<HTMLElement>('abc-tune-count'),
+  tuneTitle: byId<HTMLElement>('abc-tune-title'),
+  autoNextCheckbox: byId<HTMLInputElement>('abc-autonext-checkbox'),
   transposeSelect: byId<HTMLSelectElement>('abc-transpose-select'),
   summary: byId<HTMLElement>('abc-summary'),
   warnings: byId<HTMLUListElement>('abc-warnings'),
@@ -411,7 +418,7 @@ modeTabAbc.addEventListener('click', () => setMode('abc'));
 // One preference for both practice modes (Playing Practice and ABC Notation
 // share the same session rendering). Not persisted -- v1 has no persistence
 // by decision (see packages/core's persistence ports) -- so it resets to
-// "Letters" on each launch.
+// "Staff" on each launch. "Drill missed notes" starts unchecked the same way.
 
 function setNoteDisplay(display: 'letters' | 'staff'): void {
   noteDisplayLetters.setAttribute('aria-pressed', String(display === 'letters'));
@@ -486,6 +493,13 @@ void (async () => {
 })();
 
 function renderCaptureState(state: CaptureState): void {
+  // The player's hands are on the instrument, so the mouse/keyboard stay idle
+  // and the OS would turn the screen off mid-practice. Keep it on for as long
+  // as capture is starting or running (the self-test counts); let it sleep
+  // normally again once capture stops or fails.
+  setKeepScreenAwake(
+    state.status === 'starting' || state.status === 'running' || state.status === 'self-test',
+  );
   switch (state.status) {
     case 'idle':
       captureStatus.textContent = 'idle';
