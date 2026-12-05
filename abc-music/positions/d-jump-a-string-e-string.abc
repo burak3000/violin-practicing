@@ -1,0 +1,101 @@
+X:1
+T:DJ-01 D jump: A string D5 and E string D6 in 3rd position - half notes
+M:4/4
+L:1/4
+Q:1/4=44
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Eight bars, each bar one jump up and one jump down. Keep the hand in 3rd position: only the elbow swings and the 4th finger reaches across to the E string. Listen for the D string ringing in sympathy.
+K:D
+!1!d2 !4!d'2 | !1!d2 !4!d'2 | !1!d2 !4!d'2 | !1!d2 !4!d'2 |
+!1!d2 !4!d'2 | !1!d2 !4!d'2 | !1!d2 !4!d'2 | !1!d2 !4!d'2 |]
+
+X:2
+T:DJ-02 D jump: A string D5 and E string D6 in 3rd position - quarter notes
+M:4/4
+L:1/4
+Q:1/4=52
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Eight bars of D5 D6 D5 D6.
+K:D
+!1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' |
+!1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' | !1!d !4!d' !1!d !4!d' |]
+
+X:3
+T:DJ-03 D jump: A string D5 and E string D6 in 3rd position - eighth notes
+M:4/4
+L:1/8
+Q:1/4=56
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Eight bars of eighth notes: let the 4th finger fall onto D6 without pressing hard.
+K:D
+!1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' |
+!1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' | !1!d!4!d' !1!d!4!d' !1!d!4!d' !1!d!4!d' |]
+
+X:4
+T:DJ-04 D jump: long-short and short-long rhythms
+M:4/4
+L:1/8
+Q:1/4=54
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Bars 1-8: long D5, short D6 (the jump lands late and light); bars 9-16: short D5, long D6 (land and hold). Rhythm patterns are the usual way to expose which half of the jump is unreliable.
+K:D
+!1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' |
+!1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' | !1!d3!4!d' !1!d3!4!d' |
+!1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 |
+!1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 | !1!d!4!d'3 !1!d!4!d'3 |]
+
+X:5
+T:DJ-05 Octave ladder D4 - D5 - D6 with the open D string
+M:4/4
+L:1/4
+Q:1/4=48
+N:Open D string (D4), then D5 on the A string (1st finger, 3rd position), then D6 on the E string (4th finger), then back down. Eight bars. All three are the same note an octave apart: the open D string should ring in sympathy with the other two when they are in tune.
+K:D
+!0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d |
+!0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d | !0!D !1!d !4!d' !1!d |]
+
+X:6
+T:DJ-06 D to D in 3rd position: scale up, jump, scale down
+M:4/4
+L:1/4
+Q:1/4=56
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Bars 1-2: the scale from D5 on the A string to D6 on the E string (fingers 1-4, then 1-4), with F# on the A string and C natural on the E string. Bar 3: the jump D5 D6 D5. Bars 4-5: the scale back down. Then a bar of rest and the same again.
+N:The scale shows you how far the 4th finger is from D5 in the hand frame, so the jump is a known distance.
+K:G
+!1!d !2!e !3!f !4!g | !1!a !2!b !3!c' !4!d' | !1!d !4!d' !1!d z | !4!d' !3!c' !2!b !1!a |
+!4!g !3!f !2!e !1!d | z4 | !1!d !2!e !3!f !4!g | !1!a !2!b !3!c' !4!d' |
+!1!d !4!d' !1!d z | !4!d' !3!c' !2!b !1!a | !4!g !3!f !2!e !1!d |]
+
+X:7
+T:DJ-07 D jump from 1st position: A string D5 (3rd finger) to E string D6 - half notes
+M:4/4
+L:1/4
+Q:1/4=44
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string can be played with the 3rd finger in 1st position (this tune) or with the 1st finger in 3rd position (DJ-01 to DJ-06). The two D's are exactly an octave apart.
+N:Same two notes, different hands: D5 with the 3rd finger in 1st position, D6 with the 4th finger in 3rd position, so the hand shifts between every note as well as crossing strings. Eight bars of half notes.
+K:D
+!3!d2 !4!d'2 | !3!d2 !4!d'2 | !3!d2 !4!d'2 | !3!d2 !4!d'2 |
+!3!d2 !4!d'2 | !3!d2 !4!d'2 | !3!d2 !4!d'2 | !3!d2 !4!d'2 |]
+
+X:8
+T:DJ-08 D jump from 1st position: A string D5 (3rd finger) to E string D6 - quarter notes
+M:4/4
+L:1/4
+Q:1/4=50
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string can be played with the 3rd finger in 1st position (this tune) or with the 1st finger in 3rd position (DJ-01 to DJ-06). The two D's are exactly an octave apart.
+N:As DJ-07 in quarter notes. Eight bars.
+K:D
+!3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' |
+!3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' | !3!d !4!d' !3!d !4!d' |]
+
+X:9
+T:DJ-09 Slide, jump, jump back: A string B to D, then D on the E string
+M:4/4
+L:1/4
+Q:1/4=48
+N:The only D on the E string is D6 (the E string starts at E5): the 4th finger in 3rd position. D5 on the A string is the 1st finger in 3rd position. The two are exactly an octave apart.
+N:Each bar: the 1st finger slides from B (1st position) up to D5 in 3rd position (slurred), the 4th finger jumps to D6 on the E string, comes back to D5, and the next bar slides back down to B. Eight bars: the slide and the D jump in one phrase.
+K:D
+(!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d |
+(!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d | (!1!B !1!d) !4!d' !1!d |]

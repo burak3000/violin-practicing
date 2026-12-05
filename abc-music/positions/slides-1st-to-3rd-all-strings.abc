@@ -1,0 +1,227 @@
+X:1
+T:SL-01 Slide 1st to 3rd position - G string, 1st finger (A to C), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:G string. A3 is the 1st finger in 1st position; C4 is the 3rd finger in 1st position (bar 1) and the 1st finger in 3rd position (the slide target). Slide the 1st finger from A3 up to C4 and back.
+N:Bars: 1 listen to the target; 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Lift (release the finger and the thumb), slide lightly with the thumb travelling with the hand, drop on arrival. Begin the slide during the note before, so you arrive exactly on the beat (use Play along).
+K:G
+!1!A,2 !3!C2 !1!A,2 !3!C2 | (!1!A,4 !1!C4) | (!1!A,4 !1!C4) | (!1!A,4 !1!C4) |
+(!1!A,4 !1!C4) | (!1!A,2 !1!C2) (!1!A,2 !1!C2) | (!1!A,2 !1!C2) (!1!A,2 !1!C2) | (!1!A,2 !1!C2) (!1!A,2 !1!C2) |
+(!1!A,2 !1!C2) (!1!A,2 !1!C2) | (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) | (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) | (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) |
+(!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) (!1!A,!1!C) | z8 | (!1!C2 !1!A,2) (!1!C2 !1!A,2) | (!1!C2 !1!A,2) (!1!C2 !1!A,2) |
+(!1!C2 !1!A,2) (!1!C2 !1!A,2) | (!1!C2 !1!A,2) (!1!C2 !1!A,2) | !1!A,8 |]
+
+X:2
+T:SL-02 Slide 1st to 3rd position - G string, 2nd and 3rd fingers, many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:G string. 2nd finger: B3 in 1st position slides up to D4 in 3rd position. 3rd finger: C4 slides up to E4. Each finger moves up a third, just like the 1st finger in the tune before this one.
+N:Bars 1-15: the 2nd finger, bars 17-31: the 3rd finger (a rest bar between them). Per finger: 1 listen, then half notes, quarters, eighths, a rest bar, a slide DOWN from 3rd position, and a held home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check the landing by ear: the 2nd finger in 3rd position plays the pitch of the 4th finger in 1st position (on the G, D and A strings that is the open string above, which rings in sympathy when you are in tune). Keep each finger shaped the same on the way up and down, and let the thumb travel with the hand.
+K:G
+!2!B,2 !2!D2 !2!B,2 !2!D2 | (!2!B,4 !2!D4) | (!2!B,4 !2!D4) | (!2!B,4 !2!D4) |
+(!2!B,2 !2!D2) (!2!B,2 !2!D2) | (!2!B,2 !2!D2) (!2!B,2 !2!D2) | (!2!B,2 !2!D2) (!2!B,2 !2!D2) | (!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) |
+(!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) | (!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) (!2!B,!2!D) | z8 | (!2!D2 !2!B,2) (!2!D2 !2!B,2) |
+(!2!D2 !2!B,2) (!2!D2 !2!B,2) | (!2!D2 !2!B,2) (!2!D2 !2!B,2) | !2!B,8 | z8 |
+!3!C2 !3!E2 !3!C2 !3!E2 | (!3!C4 !3!E4) | (!3!C4 !3!E4) | (!3!C4 !3!E4) |
+(!3!C2 !3!E2) (!3!C2 !3!E2) | (!3!C2 !3!E2) (!3!C2 !3!E2) | (!3!C2 !3!E2) (!3!C2 !3!E2) | (!3!C!3!E) (!3!C!3!E) (!3!C!3!E) (!3!C!3!E) |
+(!3!C!3!E) (!3!C!3!E) (!3!C!3!E) (!3!C!3!E) | (!3!C!3!E) (!3!C!3!E) (!3!C!3!E) (!3!C!3!E) | z8 | (!3!E2 !3!C2) (!3!E2 !3!C2) |
+(!3!E2 !3!C2) (!3!E2 !3!C2) | (!3!E2 !3!C2) (!3!E2 !3!C2) | !3!C8 |]
+
+X:3
+T:SL-03 Slide 1st to 3rd position - G string, 4th finger (D to F#), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:G string, 4th finger. D4 is the 4th finger in 1st position; F#4 is the 4th finger in 3rd position. Slide the 4th finger from D4 up to F#4 and back. On this string the target is a stretched 4th finger: F#4 is a tritone above the 1st finger's note in 3rd position (C4), so reach with the 4th finger after the hand arrives.
+N:Bars: 1 listen (home and target); 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check by ear: D4 in 1st position is the pitch of the open D string, which rings in sympathy when you are in tune. The target F#4 is the same pitch as the 2nd finger in 1st position on the D string, so play it there if you are unsure of the landing.
+N:Keep the 4th finger curved and press only as much as a clear note needs; the whole hand and the thumb make the slide, the 4th finger does not drag the hand by itself.
+K:G
+!4!D2 !4!F2 !4!D2 !4!F2 | (!4!D4 !4!F4) | (!4!D4 !4!F4) | (!4!D4 !4!F4) |
+(!4!D4 !4!F4) | (!4!D2 !4!F2) (!4!D2 !4!F2) | (!4!D2 !4!F2) (!4!D2 !4!F2) | (!4!D2 !4!F2) (!4!D2 !4!F2) |
+(!4!D2 !4!F2) (!4!D2 !4!F2) | (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) | (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) | (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) |
+(!4!D!4!F) (!4!D!4!F) (!4!D!4!F) (!4!D!4!F) | z8 | (!4!F2 !4!D2) (!4!F2 !4!D2) | (!4!F2 !4!D2) (!4!F2 !4!D2) |
+(!4!F2 !4!D2) (!4!F2 !4!D2) | (!4!F2 !4!D2) (!4!F2 !4!D2) | !4!D8 |]
+
+X:4
+T:SL-04 Slide 1st to 3rd position - D string, 1st finger (E to G), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:D string. E4 is the 1st finger in 1st position; G4 is the 3rd finger in 1st position (bar 1) and the 1st finger in 3rd position (the slide target). Slide the 1st finger from E4 up to G4 and back.
+N:Bars: 1 listen to the target; 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Lift (release the finger and the thumb), slide lightly with the thumb travelling with the hand, drop on arrival. Begin the slide during the note before, so you arrive exactly on the beat (use Play along).
+K:G
+!1!E2 !3!G2 !1!E2 !3!G2 | (!1!E4 !1!G4) | (!1!E4 !1!G4) | (!1!E4 !1!G4) |
+(!1!E4 !1!G4) | (!1!E2 !1!G2) (!1!E2 !1!G2) | (!1!E2 !1!G2) (!1!E2 !1!G2) | (!1!E2 !1!G2) (!1!E2 !1!G2) |
+(!1!E2 !1!G2) (!1!E2 !1!G2) | (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) | (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) | (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) |
+(!1!E!1!G) (!1!E!1!G) (!1!E!1!G) (!1!E!1!G) | z8 | (!1!G2 !1!E2) (!1!G2 !1!E2) | (!1!G2 !1!E2) (!1!G2 !1!E2) |
+(!1!G2 !1!E2) (!1!G2 !1!E2) | (!1!G2 !1!E2) (!1!G2 !1!E2) | !1!E8 |]
+
+X:5
+T:SL-05 Slide 1st to 3rd position - D string, 2nd and 3rd fingers, many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:D string. 2nd finger: F#4 in 1st position slides up to A4 in 3rd position. 3rd finger: G4 slides up to B4. Each finger moves up a third, just like the 1st finger in the tune before this one.
+N:Bars 1-15: the 2nd finger, bars 17-31: the 3rd finger (a rest bar between them). Per finger: 1 listen, then half notes, quarters, eighths, a rest bar, a slide DOWN from 3rd position, and a held home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check the landing by ear: the 2nd finger in 3rd position plays the pitch of the 4th finger in 1st position (on the G, D and A strings that is the open string above, which rings in sympathy when you are in tune). Keep each finger shaped the same on the way up and down, and let the thumb travel with the hand.
+K:G
+!2!F2 !2!A2 !2!F2 !2!A2 | (!2!F4 !2!A4) | (!2!F4 !2!A4) | (!2!F4 !2!A4) |
+(!2!F2 !2!A2) (!2!F2 !2!A2) | (!2!F2 !2!A2) (!2!F2 !2!A2) | (!2!F2 !2!A2) (!2!F2 !2!A2) | (!2!F!2!A) (!2!F!2!A) (!2!F!2!A) (!2!F!2!A) |
+(!2!F!2!A) (!2!F!2!A) (!2!F!2!A) (!2!F!2!A) | (!2!F!2!A) (!2!F!2!A) (!2!F!2!A) (!2!F!2!A) | z8 | (!2!A2 !2!F2) (!2!A2 !2!F2) |
+(!2!A2 !2!F2) (!2!A2 !2!F2) | (!2!A2 !2!F2) (!2!A2 !2!F2) | !2!F8 | z8 |
+!3!G2 !3!B2 !3!G2 !3!B2 | (!3!G4 !3!B4) | (!3!G4 !3!B4) | (!3!G4 !3!B4) |
+(!3!G2 !3!B2) (!3!G2 !3!B2) | (!3!G2 !3!B2) (!3!G2 !3!B2) | (!3!G2 !3!B2) (!3!G2 !3!B2) | (!3!G!3!B) (!3!G!3!B) (!3!G!3!B) (!3!G!3!B) |
+(!3!G!3!B) (!3!G!3!B) (!3!G!3!B) (!3!G!3!B) | (!3!G!3!B) (!3!G!3!B) (!3!G!3!B) (!3!G!3!B) | z8 | (!3!B2 !3!G2) (!3!B2 !3!G2) |
+(!3!B2 !3!G2) (!3!B2 !3!G2) | (!3!B2 !3!G2) (!3!B2 !3!G2) | !3!G8 |]
+
+X:6
+T:SL-06 Slide 1st to 3rd position - D string, 4th finger (A to C), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:D string, 4th finger. A4 is the 4th finger in 1st position; C5 is the 4th finger in 3rd position. Slide the 4th finger from A4 up to C5 and back.
+N:Bars: 1 listen (home and target); 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check by ear: A4 in 1st position is the pitch of the open A string, which rings in sympathy when you are in tune. The target C5 is natural: an octave above the C4 you play with the 3rd finger in 1st position on the G string, and a semitone below the C# of the A string.
+N:Keep the 4th finger curved and press only as much as a clear note needs; the whole hand and the thumb make the slide, the 4th finger does not drag the hand by itself.
+K:G
+!4!A2 !4!c2 !4!A2 !4!c2 | (!4!A4 !4!c4) | (!4!A4 !4!c4) | (!4!A4 !4!c4) |
+(!4!A4 !4!c4) | (!4!A2 !4!c2) (!4!A2 !4!c2) | (!4!A2 !4!c2) (!4!A2 !4!c2) | (!4!A2 !4!c2) (!4!A2 !4!c2) |
+(!4!A2 !4!c2) (!4!A2 !4!c2) | (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) | (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) | (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) |
+(!4!A!4!c) (!4!A!4!c) (!4!A!4!c) (!4!A!4!c) | z8 | (!4!c2 !4!A2) (!4!c2 !4!A2) | (!4!c2 !4!A2) (!4!c2 !4!A2) |
+(!4!c2 !4!A2) (!4!c2 !4!A2) | (!4!c2 !4!A2) (!4!c2 !4!A2) | !4!A8 |]
+
+X:7
+T:SL-07 Slide 1st to 3rd position - A string, 1st finger (B to D), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:A string. B4 is the 1st finger in 1st position; D5 is the 3rd finger in 1st position (bar 1) and the 1st finger in 3rd position (the slide target). Slide the 1st finger from B4 up to D5 and back.
+N:Bars: 1 listen to the target; 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Lift (release the finger and the thumb), slide lightly with the thumb travelling with the hand, drop on arrival. Begin the slide during the note before, so you arrive exactly on the beat (use Play along).
+K:D
+!1!B2 !3!d2 !1!B2 !3!d2 | (!1!B4 !1!d4) | (!1!B4 !1!d4) | (!1!B4 !1!d4) |
+(!1!B4 !1!d4) | (!1!B2 !1!d2) (!1!B2 !1!d2) | (!1!B2 !1!d2) (!1!B2 !1!d2) | (!1!B2 !1!d2) (!1!B2 !1!d2) |
+(!1!B2 !1!d2) (!1!B2 !1!d2) | (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) | (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) | (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) |
+(!1!B!1!d) (!1!B!1!d) (!1!B!1!d) (!1!B!1!d) | z8 | (!1!d2 !1!B2) (!1!d2 !1!B2) | (!1!d2 !1!B2) (!1!d2 !1!B2) |
+(!1!d2 !1!B2) (!1!d2 !1!B2) | (!1!d2 !1!B2) (!1!d2 !1!B2) | !1!B8 |]
+
+X:8
+T:SL-08 Slide 1st to 3rd position - A string, 2nd and 3rd fingers, many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:A string. 2nd finger: C#5 in 1st position slides up to E5 in 3rd position. 3rd finger: D5 slides up to F#5. Each finger moves up a third, just like the 1st finger in the tune before this one.
+N:Bars 1-15: the 2nd finger, bars 17-31: the 3rd finger (a rest bar between them). Per finger: 1 listen, then half notes, quarters, eighths, a rest bar, a slide DOWN from 3rd position, and a held home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check the landing by ear: the 2nd finger in 3rd position plays the pitch of the 4th finger in 1st position (on the G, D and A strings that is the open string above, which rings in sympathy when you are in tune). Keep each finger shaped the same on the way up and down, and let the thumb travel with the hand.
+K:D
+!2!c2 !2!e2 !2!c2 !2!e2 | (!2!c4 !2!e4) | (!2!c4 !2!e4) | (!2!c4 !2!e4) |
+(!2!c2 !2!e2) (!2!c2 !2!e2) | (!2!c2 !2!e2) (!2!c2 !2!e2) | (!2!c2 !2!e2) (!2!c2 !2!e2) | (!2!c!2!e) (!2!c!2!e) (!2!c!2!e) (!2!c!2!e) |
+(!2!c!2!e) (!2!c!2!e) (!2!c!2!e) (!2!c!2!e) | (!2!c!2!e) (!2!c!2!e) (!2!c!2!e) (!2!c!2!e) | z8 | (!2!e2 !2!c2) (!2!e2 !2!c2) |
+(!2!e2 !2!c2) (!2!e2 !2!c2) | (!2!e2 !2!c2) (!2!e2 !2!c2) | !2!c8 | z8 |
+!3!d2 !3!f2 !3!d2 !3!f2 | (!3!d4 !3!f4) | (!3!d4 !3!f4) | (!3!d4 !3!f4) |
+(!3!d2 !3!f2) (!3!d2 !3!f2) | (!3!d2 !3!f2) (!3!d2 !3!f2) | (!3!d2 !3!f2) (!3!d2 !3!f2) | (!3!d!3!f) (!3!d!3!f) (!3!d!3!f) (!3!d!3!f) |
+(!3!d!3!f) (!3!d!3!f) (!3!d!3!f) (!3!d!3!f) | (!3!d!3!f) (!3!d!3!f) (!3!d!3!f) (!3!d!3!f) | z8 | (!3!f2 !3!d2) (!3!f2 !3!d2) |
+(!3!f2 !3!d2) (!3!f2 !3!d2) | (!3!f2 !3!d2) (!3!f2 !3!d2) | !3!d8 |]
+
+X:9
+T:SL-09 Slide 1st to 3rd position - A string, 4th finger (E to G), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:A string, 4th finger. E5 is the 4th finger in 1st position; G5 is the 4th finger in 3rd position. Slide the 4th finger from E5 up to G5 and back.
+N:Bars: 1 listen (home and target); 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check by ear: E5 in 1st position is the pitch of the open E string, which rings in sympathy when you are in tune. The target G5 is the same pitch as the 2nd finger in 1st position on the E string, so play it there if you are unsure of the landing.
+N:Keep the 4th finger curved and press only as much as a clear note needs; the whole hand and the thumb make the slide, the 4th finger does not drag the hand by itself.
+K:D
+!4!e2 !4!g2 !4!e2 !4!g2 | (!4!e4 !4!g4) | (!4!e4 !4!g4) | (!4!e4 !4!g4) |
+(!4!e4 !4!g4) | (!4!e2 !4!g2) (!4!e2 !4!g2) | (!4!e2 !4!g2) (!4!e2 !4!g2) | (!4!e2 !4!g2) (!4!e2 !4!g2) |
+(!4!e2 !4!g2) (!4!e2 !4!g2) | (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) | (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) | (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) |
+(!4!e!4!g) (!4!e!4!g) (!4!e!4!g) (!4!e!4!g) | z8 | (!4!g2 !4!e2) (!4!g2 !4!e2) | (!4!g2 !4!e2) (!4!g2 !4!e2) |
+(!4!g2 !4!e2) (!4!g2 !4!e2) | (!4!g2 !4!e2) (!4!g2 !4!e2) | !4!e8 |]
+
+X:10
+T:SL-10 Slide 1st to 3rd position - E string, 1st finger (F# to A), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:E string. F#5 is the 1st finger in 1st position; A5 is the 3rd finger in 1st position (bar 1) and the 1st finger in 3rd position (the slide target). Slide the 1st finger from F#5 up to A5 and back.
+N:Bars: 1 listen to the target; 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Lift (release the finger and the thumb), slide lightly with the thumb travelling with the hand, drop on arrival. Begin the slide during the note before, so you arrive exactly on the beat (use Play along).
+K:G
+!1!f2 !3!a2 !1!f2 !3!a2 | (!1!f4 !1!a4) | (!1!f4 !1!a4) | (!1!f4 !1!a4) |
+(!1!f4 !1!a4) | (!1!f2 !1!a2) (!1!f2 !1!a2) | (!1!f2 !1!a2) (!1!f2 !1!a2) | (!1!f2 !1!a2) (!1!f2 !1!a2) |
+(!1!f2 !1!a2) (!1!f2 !1!a2) | (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) | (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) | (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) |
+(!1!f!1!a) (!1!f!1!a) (!1!f!1!a) (!1!f!1!a) | z8 | (!1!a2 !1!f2) (!1!a2 !1!f2) | (!1!a2 !1!f2) (!1!a2 !1!f2) |
+(!1!a2 !1!f2) (!1!a2 !1!f2) | (!1!a2 !1!f2) (!1!a2 !1!f2) | !1!f8 |]
+
+X:11
+T:SL-11 Slide 1st to 3rd position - E string, 2nd and 3rd fingers, many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:E string. 2nd finger: G5 in 1st position slides up to B5 in 3rd position. 3rd finger: A5 slides up to C6. Each finger moves up a third, just like the 1st finger in the tune before this one.
+N:Bars 1-15: the 2nd finger, bars 17-31: the 3rd finger (a rest bar between them). Per finger: 1 listen, then half notes, quarters, eighths, a rest bar, a slide DOWN from 3rd position, and a held home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check the landing by ear: the 2nd finger in 3rd position plays the pitch of the 4th finger in 1st position (on the G, D and A strings that is the open string above, which rings in sympathy when you are in tune). Keep each finger shaped the same on the way up and down, and let the thumb travel with the hand.
+K:G
+!2!g2 !2!b2 !2!g2 !2!b2 | (!2!g4 !2!b4) | (!2!g4 !2!b4) | (!2!g4 !2!b4) |
+(!2!g2 !2!b2) (!2!g2 !2!b2) | (!2!g2 !2!b2) (!2!g2 !2!b2) | (!2!g2 !2!b2) (!2!g2 !2!b2) | (!2!g!2!b) (!2!g!2!b) (!2!g!2!b) (!2!g!2!b) |
+(!2!g!2!b) (!2!g!2!b) (!2!g!2!b) (!2!g!2!b) | (!2!g!2!b) (!2!g!2!b) (!2!g!2!b) (!2!g!2!b) | z8 | (!2!b2 !2!g2) (!2!b2 !2!g2) |
+(!2!b2 !2!g2) (!2!b2 !2!g2) | (!2!b2 !2!g2) (!2!b2 !2!g2) | !2!g8 | z8 |
+!3!a2 !3!c'2 !3!a2 !3!c'2 | (!3!a4 !3!c'4) | (!3!a4 !3!c'4) | (!3!a4 !3!c'4) |
+(!3!a2 !3!c'2) (!3!a2 !3!c'2) | (!3!a2 !3!c'2) (!3!a2 !3!c'2) | (!3!a2 !3!c'2) (!3!a2 !3!c'2) | (!3!a!3!c') (!3!a!3!c') (!3!a!3!c') (!3!a!3!c') |
+(!3!a!3!c') (!3!a!3!c') (!3!a!3!c') (!3!a!3!c') | (!3!a!3!c') (!3!a!3!c') (!3!a!3!c') (!3!a!3!c') | z8 | (!3!c'2 !3!a2) (!3!c'2 !3!a2) |
+(!3!c'2 !3!a2) (!3!c'2 !3!a2) | (!3!c'2 !3!a2) (!3!c'2 !3!a2) | !3!a8 |]
+
+X:12
+T:SL-12 Slide 1st to 3rd position - E string, 4th finger (B to D), many repeats
+M:4/4
+L:1/8
+Q:1/4=46
+N:E string, 4th finger. B5 is the 4th finger in 1st position; D6 is the 4th finger in 3rd position. Slide the 4th finger from B5 up to D6 and back.
+N:Bars: 1 listen (home and target); 2-5 half notes (slow, listen to the landing); 6-9 quarters; 10-13 eighths; 14 rest; 15-18 start in 3rd position and slide DOWN to 1st; 19 hold the home note. Every slide is repeated many times: stay on one string until it is silent and in tune.
+N:Check by ear: the target D6 is an octave above the D5 you play with the 3rd finger in 1st position on the A string. It is high and close to its neighbours, so aim slowly and listen.
+N:Keep the 4th finger curved and press only as much as a clear note needs; the whole hand and the thumb make the slide, the 4th finger does not drag the hand by itself.
+K:G
+!4!b2 !4!d'2 !4!b2 !4!d'2 | (!4!b4 !4!d'4) | (!4!b4 !4!d'4) | (!4!b4 !4!d'4) |
+(!4!b4 !4!d'4) | (!4!b2 !4!d'2) (!4!b2 !4!d'2) | (!4!b2 !4!d'2) (!4!b2 !4!d'2) | (!4!b2 !4!d'2) (!4!b2 !4!d'2) |
+(!4!b2 !4!d'2) (!4!b2 !4!d'2) | (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') | (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') | (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') |
+(!4!b!4!d') (!4!b!4!d') (!4!b!4!d') (!4!b!4!d') | z8 | (!4!d'2 !4!b2) (!4!d'2 !4!b2) | (!4!d'2 !4!b2) (!4!d'2 !4!b2) |
+(!4!d'2 !4!b2) (!4!d'2 !4!b2) | (!4!d'2 !4!b2) (!4!d'2 !4!b2) | !4!b8 |]
+
+X:13
+T:SL-13 Slide 1st to 3rd position on every string - up the strings and back
+M:4/4
+L:1/4
+Q:1/4=52
+N:Two bars per string with the 1st finger (A to C on G, E to G on D, B to D on A, F# to A on E), going G D A E then back A D G. Each bar is two slides; the slide down is unslurred.
+N:Do the single-string tunes SL-01 to SL-12 first; this one practises changing string between slides while keeping the same slide.
+K:G
+(!1!A, !1!C) (!1!A, !1!C) | (!1!A, !1!C) (!1!A, !1!C) |
+(!1!E !1!G) (!1!E !1!G) | (!1!E !1!G) (!1!E !1!G) |
+(!1!B !1!d) (!1!B !1!d) | (!1!B !1!d) (!1!B !1!d) |
+(!1!f !1!a) (!1!f !1!a) | (!1!f !1!a) (!1!f !1!a) |
+(!1!B !1!d) (!1!B !1!d) | (!1!B !1!d) (!1!B !1!d) |
+(!1!E !1!G) (!1!E !1!G) | (!1!E !1!G) (!1!E !1!G) |
+(!1!A, !1!C) (!1!A, !1!C) | (!1!A, !1!C) (!1!A, !1!C) |]
+
+X:14
+T:SL-14 Slide 1st to 3rd position on every string with the 4th finger - up the strings and back
+M:4/4
+L:1/4
+Q:1/4=52
+N:Two bars per string with the 4th finger (D to F# on G, A to C on D, E to G on A, B to D on E), going G D A E then back A D G. Each bar is two slides; the slide down is unslurred.
+N:Do SL-03, SL-06, SL-09 and SL-12 first. On the G string the F# is a stretched 4th finger: a tritone above where the 1st finger sits in 3rd position.
+K:G
+(!4!D !4!F) (!4!D !4!F) | (!4!D !4!F) (!4!D !4!F) |
+(!4!A !4!c) (!4!A !4!c) | (!4!A !4!c) (!4!A !4!c) |
+(!4!e !4!g) (!4!e !4!g) | (!4!e !4!g) (!4!e !4!g) |
+(!4!b !4!d') (!4!b !4!d') | (!4!b !4!d') (!4!b !4!d') |
+(!4!e !4!g) (!4!e !4!g) | (!4!e !4!g) (!4!e !4!g) |
+(!4!A !4!c) (!4!A !4!c) | (!4!A !4!c) (!4!A !4!c) |
+(!4!D !4!F) (!4!D !4!F) | (!4!D !4!F) (!4!D !4!F) |]
