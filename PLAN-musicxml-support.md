@@ -26,6 +26,8 @@ Each phase ends with: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm 
 
 ### Phase 1 - XML reader and `score-partwise` to `AbcParseResult` (core)
 
+_Status: done (commit 34781bd)._
+
 - `packages/core/src/musicxml/xml-reader.ts`: small safe XML parser + tests (entities, CDATA, comments, namespaces ignored, malformed input, limits).
 - `packages/core/src/musicxml/musicxml-parser.ts`: `parseMusicXml(text: string): AbcParseResult`. Handles: `divisions`, `<attributes>` changes (key/time/divisions mid-piece), `<note>` (pitch, rest, chord, grace skipped with warning, duration, tie, dot, `<type>`, time-modification), `<backup>`/`<forward>`, `<barline>` with repeat/ending and style, `<direction>` tempo, slurs, beams, fingerings, pickup measure (`implicit="yes"` or short first bar), multi-part, transposing instruments (`<transpose>` -> sounding pitch, with a warning).
 - Fill every field of `AbcTune`/`AbcVoice`/`AbcVoiceScore` so that `buildAbcPracticeSequence(tune, ...)` works with no change.
@@ -33,6 +35,8 @@ Each phase ends with: `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm 
 - Export from `packages/core/src/index.ts`.
 
 ### Phase 2 - Compressed `.mxl`, format detection, one entry point (core)
+
+_Status: done. No `fflate`: a self-written, zlib-verified inflate with a while-inflating output cap (see `packages/core/CLAUDE.md`, "`.mxl` and `parseSheetMusic`"). The apps should call `parseSheetMusic({ name, bytes })` from `@violin/core`._
 
 - `packages/core/src/musicxml/mxl-reader.ts`: unzip, read `META-INF/container.xml`, find the `rootfile`, return its text. Limits as above. Tests with a small checked-in `.mxl` fixture (build it in a script) plus corrupt/zip-bomb/missing-rootfile cases.
 - `packages/core/src/sheet-music/` (or similar): `parseSheetMusic({ name, bytes })` -> `AbcParseResult`. Detect the format from the extension AND the content (ZIP magic `PK`, `<score-partwise`, else ABC). Decode text as UTF-8 and UTF-16 (BOM); honor the XML declaration encoding only for UTF-8/UTF-16 (reject others with a clear message).

@@ -898,8 +898,8 @@ notes depends on them):
 returns exactly the types `parseAbc` returns, so `buildAbcPracticeSequence`, the play-along, the score layout and both
 apps work on a MusicXML piece with no change. It is **not** a copy of the ABC parser: it only shares the score contract
 (`abc/abc-score.ts`) and two tiny helpers that were exported from `abc/abc-parser.ts` for it (`offsetsForFifths`,
-`mergeBarStyles`; no behavior change). Phase 1 covers text only; `.mxl` (zip), format detection and the apps come in
-later phases. Never throws: a bad file gives zero tunes plus a warning.
+`mergeBarStyles`; no behavior change). Phase 1 is the text parser; phase 2 (below) adds `.mxl` and the single entry
+point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file gives zero tunes plus a warning.
 
 - **`xml-reader.ts`** -- a small strict XML reader (no DOM; React Native has none). Elements, attributes, text, CDATA,
   predefined entities and numeric character references; comments, PIs and the DOCTYPE are skipped, namespaces ignored.
@@ -971,6 +971,64 @@ later phases. Never throws: a bad file gives zero tunes plus a warning.
 - **Not verified:** MusicXML exported by real editors (MuseScore, Finale, Sibelius, Dorico); nothing here has been run on
   a device or in the apps (later phases).
 
+### `.mxl` and `parseSheetMusic` (phase 2 of `PLAN-musicxml-support.md`)
+
+`parseSheetMusic({ name, bytes }): AbcParseResult` (`sheet-music/parse-sheet-music.ts`) is the one function an app calls
+for any imported file; it replaces `parseAbc(text)` at the import site. Also exported: `detectSheetMusicFormat`,
+`MAX_SHEET_MUSIC_BYTES`. Never throws; failures are results with no tunes and warnings, and **every failure's warnings end
+with what the file was read as** ("The file was read as compressed MusicXML (.mxl) (judged from a ZIP archive
+signature)"). A _successful_ read adds nothing of its own: an ABC file's result is exactly `parseAbc(text)`.
+
+- **Detection is by content, the name only breaks ties.** ZIP signature (`PK\x03\x04`, or `PK\x05\x06` for an empty
+  archive) -> `.mxl`; after a BOM and white space a `<` -> MusicXML (UTF-16 recognised, with or without BOM); NUL bytes in
+  the first 4 KB -> binary data, refused; otherwise text -> ABC. The extension matters only for text that is neither XML
+  nor ZIP: a `.mxl` / `.xml` / `.musicxml` name then gets "has the .mxl extension but is not a ZIP archive" / "has an XML
+  extension but does not contain XML" instead of an ABC "no tune found". So a `.txt` holding MusicXML, an `.abc` holding
+  a ZIP, or a `.mxl` holding plain XML all work.
+- **Text.** UTF-8 and UTF-16 (BOM, or `<` first) are decoded by `musicxml/xml-text.ts` (own decoder: React Native's
+  engine may lack `TextDecoder`; bad UTF-8 becomes U+FFFD). An XML file whose declaration names any other encoding
+  (ISO-8859-1, windows-1252, ...) is refused with the encoding named; UTF-8/ASCII/UTF-16 declarations are accepted and a
+  declaration that disagrees with the bytes is tolerated (the bytes win). ABC is decoded the same way and never refused.
+- **Limits.** Raw file `MAX_SHEET_MUSIC_BYTES` (40 MB) is checked before decoding. `.mxl`: archive 40 MB, 1,000 entries,
+  score 48 MB inflated, container.xml 1 MB; only `container.xml` and the chosen score are ever inflated.
+- **`mxl-reader.ts`** picks the score from `META-INF/container.xml`: the first `<rootfile>` whose `media-type` mentions
+  XML (or, with no media type, whose path ends `.xml`/`.musicxml`), which skips the PDF/PNG rootfiles MuseScore lists.
+  A named file that is not in the archive is an error (no guessing). With no container, an unreadable one, or one naming
+  nothing usable, the first `.xml`/`.musicxml` entry outside `META-INF/` is used and a note says so (it is passed on as
+  a file-level warning next to a good read). Entry names are compared as strings (`\` read as `/`, leading `./` removed,
+  case-insensitive); nothing touches a file system, so there is no path to traverse.
+- **`zip-reader.ts`**: central directory (the end record is searched from the back, comment allowed), stored and DEFLATE
+  entries. Refused with their own messages: encrypted entries, other compression methods (named), ZIP64, multi-part
+  archives, a missing end record ("damaged or not fully copied"), a directory or entry that points outside the file
+  (truncation), too many entries. **Every extracted entry's CRC-32 is verified**, and its inflated size must equal the
+  size the directory declares.
+- **Zip-bomb defence: the cap is enforced _while inflating_.** `inflate.ts` never grows its output past the cap and
+  throws the moment a block would write one byte more; the cap is the smaller of the limit and the entry's _declared_
+  size, so an entry that expands past what it declares (the classic forged-header bomb: a 200 KB archive that holds 200
+  MB) stops at the declared size, and one that honestly declares more than the limit is refused before any inflating.
+  The output buffer starts small and doubles; a forged size hint cannot make it allocate up front.
+- **Why no `fflate` (the plan allowed either).** A DEFLATE decoder is ~250 lines (`inflate.ts`, after zlib's `puff.c`),
+  pure TypeScript with no platform imports, so there is no new dependency to bundle under Metro, Vite and Vitest, no
+  `pnpm-workspace.yaml` or lockfile change, and the while-inflating output cap is built in rather than bolted onto a
+  streaming API. It is verified against Node's zlib (random, repetitive, text, stored, fixed-Huffman, Huffman-only, RLE,
+  small-window data; 6 MB in well under the 8 s test bound) and against 1,300 mutated or random streams (only
+  `InflateError`, never past the cap). Speed is that of a bit-at-a-time decoder, a few MB/s: fine for MusicXML (a typical
+  `.mxl` inflates in milliseconds). If profiling ever says otherwise, swapping in `fflate` touches only `inflate.ts`.
+- **Tests.** `inflate.test.ts` (75), `mxl-reader.test.ts` (zip-reader and container rules, damaged/hostile archives:
+  every truncation of a real archive, random byte corruption, bomb, encrypted, method 12/9, wrong CRC, lying sizes,
+  ZIP64, too many entries, missing container / missing target), `xml-text.test.ts`, `sheet-music/parse-sheet-music.test.ts`
+  (detection, wrong extension in both directions, empty, binary garbage, PNG/PDF, UTF-16 LE/BE with and without BOM,
+  declared encodings, ABC equals `parseAbc`, oversize, odd inputs never throw). Fixtures: `test-fixtures/minuet.mxl`
+  (`scripts/musicxml-mxl-fixtures.mjs`: MuseScore layout, container listing the score then a PDF rootfile, plus fake
+  PDF/PNG entries) and `minuet-info-zip.mxl` (written by Info-ZIP `zip -X -9`, a writer that is not this repo's or
+  Node's: `zip -X -9 minuet-info-zip.mxl META-INF/container.xml score.xml score.pdf`); both also pass `unzip -t` and
+  Python's `zipfile`. The test helper `test-support/zip-builder.ts` (Node zlib) writes healthy and deliberately flawed
+  archives.
+- **Not verified:** `.mxl` files from real editors (MuseScore, Finale, Sibelius, Dorico, Noteflight) -- the layout was
+  built from knowledge of MuseScore's output, not from a real export; Metro/Vite bundling of the new files (they use no
+  Node APIs -- `node:zlib` and `TextEncoder` appear only in test files and the fixture script -- but no bundler was run
+  in this phase; the apps do not import them yet).
+
 ## Persistence (`persistence/ports.ts`, `persistence/in-memory.ts`)
 
 Confirmed v1 decision (plan's "Confirmed architectural decisions" #2): **no
@@ -1015,7 +1073,7 @@ in-session features (e.g. a running streak) work correctly.
 
 From the repo root:
 
-- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **34 test files, 1,092 tests**, all passing.
+- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **38 test files, 1,231 tests**, all passing.
 - `pnpm --filter @violin/core test:watch` — Vitest watch mode.
 - `pnpm --filter @violin/core typecheck` — `tsc --noEmit`.
 - `pnpm test` / `pnpm typecheck` / `pnpm lint` from the repo root also cover this package (via `pnpm -r --if-present`) alongside every other workspace package.
