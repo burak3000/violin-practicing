@@ -180,7 +180,7 @@ function emptyOffsets(): LetterOffsets {
 }
 
 /** Per-letter semitone offsets for a key signature `fifths` steps around the circle (sharps positive, flats negative). Works past +-7 (double sharps/flats) so exotic keys like G# major still read their letters correctly. */
-function offsetsForFifths(fifths: number): LetterOffsets {
+export function offsetsForFifths(fifths: number): LetterOffsets {
   const offsets = emptyOffsets();
   if (fifths > 0) {
     SHARP_ORDER.forEach((letter, position) => {
@@ -467,7 +467,7 @@ const BAR_STYLE_RANK: Readonly<Record<AbcBarStyle, number>> = {
 };
 
 /** Two bar lines with nothing between them (`:| |:`) are drawn as one: end+start repeats combine, otherwise the heavier line wins. */
-function mergeBarStyles(first: AbcBarStyle, second: AbcBarStyle): AbcBarStyle {
+export function mergeBarStyles(first: AbcBarStyle, second: AbcBarStyle): AbcBarStyle {
   if (
     (first === 'repeat-end' && second === 'repeat-start') ||
     (first === 'repeat-start' && second === 'repeat-end')

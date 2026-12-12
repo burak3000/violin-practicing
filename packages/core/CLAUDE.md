@@ -892,6 +892,85 @@ notes depends on them):
   the drawn curve, window clipping, view box, SVG part, no change to the rest of the drawing; the clearance test
   fails if the clearance is disabled). Looked at by eye by rendering windows of `abc-music/haydn-gypsy-rondo.abc`.
 
+## MusicXML (`musicxml/`) -- a second producer of `AbcParseResult` (phase 1 of `PLAN-musicxml-support.md`)
+
+`parseMusicXml(text): AbcParseResult` reads `score-partwise` (and `score-timewise`, regrouped into partwise first) and
+returns exactly the types `parseAbc` returns, so `buildAbcPracticeSequence`, the play-along, the score layout and both
+apps work on a MusicXML piece with no change. It is **not** a copy of the ABC parser: it only shares the score contract
+(`abc/abc-score.ts`) and two tiny helpers that were exported from `abc/abc-parser.ts` for it (`offsetsForFifths`,
+`mergeBarStyles`; no behavior change). Phase 1 covers text only; `.mxl` (zip), format detection and the apps come in
+later phases. Never throws: a bad file gives zero tunes plus a warning.
+
+- **`xml-reader.ts`** -- a small strict XML reader (no DOM; React Native has none). Elements, attributes, text, CDATA,
+  predefined entities and numeric character references; comments, PIs and the DOCTYPE are skipped, namespaces ignored.
+  **Safety:** a DOCTYPE is never interpreted and nothing is fetched; DTD-declared entities are not expanded (an unknown
+  `&x;` stays literal), so entity expansion cannot amplify; limits on size (`MAX_XML_TEXT_LENGTH`, 16M chars), depth
+  (`MAX_XML_DEPTH`, 64; the reader uses an explicit stack, no recursion), element count (1M) and attributes per element
+  (256). Errors come back as `{ ok: false, error }` with a line and column.
+- **One file = one piece** (`tunes.length === 1`); each `<part>` is a voice (`id` = part id, `name` = `<part-name>`);
+  the first voice that has notes is practiced. A part with no tempo gets the first part's tempo.
+- **Which line of a part.** The app is monophonic: the lowest-numbered _staff_ with notes, and on it the first _voice_
+  (in file order) with notes. Everything else is ignored, with a warning. `<chord/>` groups keep their top note (its
+  finger and tie), with a warning counting them.
+- **Time** in whole notes = `<duration>` / (4 x `<divisions>`), using the divisions in force when the note is read (they
+  may change anywhere). The cursor follows `<backup>`/`<forward>`; a measure's length is how far the cursor got, so a
+  short first measure is a pickup by the ABC rule (first bar shorter than the meter; `implicit="yes"` is not needed and
+  not trusted). Time the practiced voice does not fill (a `<forward>`, a measure it skips) becomes an _invisible rest_, so
+  its time stays continuous, with a warning. Notes that overlap an earlier note of the voice are skipped (warning).
+- **Pitch.** step + alter + octave -> MIDI and a `NoteSpelling` that keeps the written spelling (B-flat is not A-sharp;
+  `Cb4` = 59, `B#3` = 60). Quarter tones are rounded to a semitone (warning); an unreadable pitch is silence (warning).
+- **Transposing parts** (`<transpose>`): notes are converted to _sounding_ pitch. The letter moves by the diatonic
+  interval and the accidental absorbs the chromatic one, so a B-flat clarinet's written F sounds E-flat, not D-sharp;
+  `<octave-change>` is applied; a missing `<diatonic>` is derived from the chromatic interval. The key signature moves
+  by the matching number of fifths (smallest solution of 7f = chromatic mod 12 and 4f = diatonic mod 7) and `tune.key`
+  names the sounding key. A warning says the part was converted. A transposition that starts mid-piece re-emits the key.
+- **Written value (`notated`)** is `<type>` + dots when that agrees with the sounding duration and the tuplet ratio,
+  else it is worked out from the duration. **Rests** keep their place (not in `notes`); `<rest measure="yes"/>` fills
+  the bar; `print-object="no"` rests are invisible. **Grace notes are skipped** (they take no time; warning with a count);
+  **cue and unpitched notes** become invisible rests (warning).
+- **Ties** (`<tie>`, or `<tied>` for a file with no `<tie>`) merge same-pitch notes (by sounding pitch, so G#4 -> Ab4
+  merges) into one practice note whose duration is the sum, across bar lines too, like ABC. A tie between different
+  pitches keeps both notes (warning).
+- **Tuplets** come from `<time-modification>`, grouped by `<tuplet start/stop>` when present, else by runs of equal
+  ratio (an unmarked group closes after `actual` members, on a ratio change, on a note without modification, or at the
+  end of the measure). Nested tuplets are one level (the outermost). Rests are members. Tied notes follow ABC's rule
+  (one written value only while every part is in the same group).
+- **Beams / slurs / fingers.** A note is beamed-to-previous when its beam 1 is `continue`/`end`; a file with no `<beam>`
+  elements is unbeamed (flags are drawn; no automatic beaming). Slurs by `number`, between practice notes; an unclosed or
+  one-note slur is dropped. Fingers: `<technical><fingering>` with a single digit 0-4, else none.
+- **Bars.** One bar per non-empty measure. Right barline: `repeat backward` -> `repeat-end`; `light-heavy` -> `final`;
+  `light-light`/`heavy-heavy`/`heavy-light` -> `double`; anything else `single`. A left `repeat forward` makes the line
+  before the measure `repeat-start` (merged with a `repeat-end` into `repeat-both`; on the first measure it is a leading
+  bar line, `after: -1`). A last measure with no `<barline>` gets no closing bar element (like ABC text with no final
+  `|`). **Repeats are drawn, not expanded; `<ending>` (voltas) are ignored** (ABC data has no volta either);
+  mid-measure bar lines are ignored (warning).
+- **Key / meter / tempo.** Key from `<fifths>` (`<mode>` only for the display text) or `<key-step>`/`<key-alter>` (a
+  non-standard signature, `fifths: undefined`); keys for another `number`ed staff are ignored. Meter from
+  `<beats>`/`<beat-type>` (`3+2` sums; equal beat types of a composite sum; the C / cut symbol only on 4/4 / 2/2).
+  Tempo from `<metronome>` (beat unit, dots, per-minute; a range like `120-132` is not a number) else `<sound tempo>`
+  (quarter notes per minute); a `<words>` label in the same direction becomes `text`. Unchanged key/meter/tempo are not
+  repeated; a change written at the very end of a measure moves to the start of the next.
+- **Not handled** (never silently wrong): grace notes, ornaments, lyrics, dynamics, playing several staves/voices at
+  once, expanded repeats, voltas, `senza-misura`, automatic beaming. A missing `<divisions>` assumes 1 (warning).
+- **Tests.** `xml-reader.test.ts` (reader: structure, entities, malformed input, limits), `musicxml-parser.test.ts`
+  (hand-written MusicXML whose expected values are worked out from the spec: pitch/alter/spelling, divisions changes,
+  chords, ties, backup/forward, tuplets, pickups, repeats and endings, rests and measure rests, grace/cue notes,
+  transposing parts, key/meter/tempo, beams, slurs, fingers, parts, timewise, bad input, DTD entities), and
+  `musicxml-equivalence.test.ts`: (1) nine fixture pairs `test-fixtures/<name>.abc` + `.musicxml` (scale, arpeggio,
+  Frere Jacques, three inline pieces with rests/ties/triplets/pickup/flats/compound time/repeats/key and meter changes,
+  the Haydn Gypsy Rondo, two Monti sections) must read as the same notes, spellings, fingers, score elements, slurs,
+  bars, play-along plan and layout shape from either format (`test-support/equivalence.ts`); (2) `hand-written-minuet.musicxml`,
+  typed by hand, with every expected number worked out by hand. Fixtures come from
+  `scripts/musicxml-fixtures.mjs write` (written from the ABC parser's output, so _not_ by itself a judge: the hand-written
+  tests are); `node scripts/musicxml-fixtures.mjs check` runs the same comparison over every tune in `abc-music/`
+  (85 tunes, 4,881 notes at the time of writing; the one it cannot write is a tie between a triplet and a plain note,
+  which has no single written value).
+- **Known differences from ABC.** MusicXML rests carry no beam flag (ABC sets it for a note written right after a rest;
+  the layout breaks beams at rests anyway); a note's `unitNoteLength` is ABC's default for the meter (MusicXML has no
+  unit length); the tune has no `referenceNumber`; part ids ('P1') replace ABC's voice ids.
+- **Not verified:** MusicXML exported by real editors (MuseScore, Finale, Sibelius, Dorico); nothing here has been run on
+  a device or in the apps (later phases).
+
 ## Persistence (`persistence/ports.ts`, `persistence/in-memory.ts`)
 
 Confirmed v1 decision (plan's "Confirmed architectural decisions" #2): **no
@@ -936,7 +1015,7 @@ in-session features (e.g. a running streak) work correctly.
 
 From the repo root:
 
-- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **29 test files, 895 tests**, all passing.
+- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **34 test files, 1,092 tests**, all passing.
 - `pnpm --filter @violin/core test:watch` — Vitest watch mode.
 - `pnpm --filter @violin/core typecheck` — `tsc --noEmit`.
 - `pnpm test` / `pnpm typecheck` / `pnpm lint` from the repo root also cover this package (via `pnpm -r --if-present`) alongside every other workspace package.

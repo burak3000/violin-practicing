@@ -1,0 +1,10 @@
+X:1
+T:Common and cut time
+M:C
+L:1/16
+Q:1/4=72
+K:C
+CDEF GABc c2 B2 A2 G2 | (3CDE (3FGA B4 c4 | C2z2 E2z2 G4 |
+M:C|
+L:1/8
+c2 B2 A2 G2 | F2 E2 D4 | C8 |]
