@@ -44,6 +44,8 @@ _Status: done. No `fflate`: a self-written, zlib-verified inflate with a while-i
 
 ### Phase 3 - Desktop app
 
+_Status: done. `apps/desktop/src/sheet-music-file.ts` + vitest 3.x in the desktop package (see `apps/desktop/CLAUDE.md`, "Importing MusicXML"). No part/voice picker: a multi-part file practices the first part and shows the parser's warning._
+
 - `apps/desktop/src/abc-practice-ui.ts` and `index.html`: file input accepts `.abc,.txt,.musicxml,.xml,.mxl`; read bytes with `file.arrayBuffer()` and call the shared entry point; keep the existing size check (raise it sensibly for `.mxl`); error messages and visible text say "ABC or MusicXML" where they now say "ABC". Keep the tab name unless a rename is trivial and consistent ("Sheet music" is NOT required).
 - Everything else (tune bar, transpose, score view, finger toggle) must work unchanged for a MusicXML piece.
 - Test by driving the UI in a real browser DOM with a MusicXML fixture (the way earlier phases did) if the existing tooling allows; at least unit tests for the new file-reading function.

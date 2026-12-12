@@ -203,7 +203,8 @@
       </div>
     </section>
 
-    <!-- ABC Notation practice mode: import an ABC file, pick a tune, practice
+    <!-- ABC Notation practice mode: import an ABC or MusicXML file (.abc, .txt,
+         .musicxml, .xml, .mxl), pick a tune, practice
          its notes. Two styles share this panel: "Play along" (timed: a
          metronome clicks, the piece moves on the beat, each note must be in
          tune AND on time -- play-along-view.ts) and "Wait for me" (the
@@ -214,14 +215,14 @@
          Notation practice" and "ABC tempo, beats and play-along" sections. -->
     <section class="abc-practice" id="abc-practice" hidden aria-label="ABC Notation practice">
       <details class="pp-config" id="abc-config" open>
-        <summary>Sheet music (ABC file)</summary>
+        <summary>Sheet music (ABC or MusicXML file)</summary>
         <div class="abc-import">
-          <button id="abc-import-btn" type="button">Import ABC file…</button>
+          <button id="abc-import-btn" type="button">Import sheet music…</button>
           <span class="abc-file-name" id="abc-file-name">No file chosen</span>
           <input
             type="file"
             id="abc-file-input"
-            accept=".abc,.txt,text/plain,text/vnd.abc"
+            accept=".abc,.txt,.musicxml,.xml,.mxl,text/plain,text/vnd.abc,application/xml,text/xml,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml"
             hidden
           />
         </div>

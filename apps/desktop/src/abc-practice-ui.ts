@@ -1,8 +1,9 @@
 /**
- * ABC Notation practice mode: import an ABC file, pick a tune, and practice
+ * ABC Notation practice mode: import an ABC or MusicXML file, pick a tune, and practice
  * its notes -- the sheet-music sibling of the scale/arpeggio-style Playing
  * Practice. Parsing and the sequence conversion live in `packages/core`
- * (`parseAbc`, `buildAbcPracticeSequence`) and are shared with mobile; this
+ * (`parseSheetMusic` -- ABC, MusicXML and compressed `.mxl`, see `sheet-music-file.ts` --
+ * and `buildAbcPracticeSequence`) and are shared with mobile; this
  * file is the desktop import/preview/settings UI and the hand-off to one of two
  * practice styles:
  *
@@ -35,16 +36,16 @@
  * the file is parsed in memory and not even kept. Choosing another file, tune or
  * transposition resets the tempo to the written one.
  *
- * Importing uses a plain `<input type="file">` read with `File.text()`: it is
- * a normal renderer-side Web API in Electron, so no main-process IPC or
- * preload bridge is needed.
+ * Importing uses a plain `<input type="file">` read with `File.arrayBuffer()` (so a compressed
+ * `.mxl` works too): it is a normal renderer-side Web API in Electron, so no main-process IPC
+ * or preload bridge is needed. A MusicXML piece is one tune, and its parts are voices: this
+ * panel practices the first part and shows the parser's warning that says so.
  *
  * Like the other mode UIs, this keeps scoring in the background while its tab
  * is hidden (renderer.ts calls `handleAnalysisFrame` on every hop).
  */
 
 import {
-  MAX_ABC_TEXT_LENGTH,
   MAX_TEMPO_BPM,
   MIN_TEMPO_BPM,
   PlayAlongRunner,
@@ -57,7 +58,6 @@ import {
   describeTempoSettings,
   formatTempoMark,
   notesAtIndices,
-  parseAbc,
   type AbcPiece,
   type AbcTune,
   type FingerTunerReading,
@@ -65,6 +65,7 @@ import {
   type SequenceNote,
 } from '@violin/core';
 import { Metronome } from './audio/metronome.js';
+import { readSheetMusicFile } from './sheet-music-file.js';
 import { PlayAlongView, type PlayAlongViewElements } from './play-along-view.js';
 import {
   PracticeSessionView,
@@ -121,9 +122,6 @@ export interface AbcPracticeElements extends PracticeSessionElements {
   readonly clickCheckbox: HTMLInputElement;
   readonly playAlong: PlayAlongViewElements;
 }
-
-/** A tune book is text; refuse to even read something far bigger than `parseAbc` would accept (UTF-8 is at most 4 bytes per character). */
-const MAX_ABC_FILE_BYTES = MAX_ABC_TEXT_LENGTH * 4;
 
 const STYLE_HINTS: Readonly<Record<AbcPracticeStyle, string>> = {
   'play-along':
@@ -243,28 +241,14 @@ export class AbcPracticeUi {
 
     this.cancelAutoNext();
     this.el.fileName.textContent = file.name;
-    if (file.size > MAX_ABC_FILE_BYTES) {
-      this.showLoadError(`"${file.name}" is too large to be an ABC file.`);
+    const result = await readSheetMusicFile(file);
+    if (!result.ok) {
+      this.showLoadError(result.error);
       return;
     }
 
-    let text: string;
-    try {
-      text = await file.text();
-    } catch (err) {
-      this.showLoadError(
-        `Could not read "${file.name}": ${err instanceof Error ? err.message : String(err)}`,
-      );
-      return;
-    }
-
-    const result = parseAbc(text);
     this.tunes = result.tunes;
     this.fileWarnings = result.warnings;
-    if (result.tunes.length === 0) {
-      this.showLoadError(result.warnings.join(' '));
-      return;
-    }
 
     this.el.tuneSelect.innerHTML = '';
     for (const tune of result.tunes) {
