@@ -963,8 +963,34 @@ point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file
   typed by hand, with every expected number worked out by hand. Fixtures come from
   `scripts/musicxml-fixtures.mjs write` (written from the ABC parser's output, so _not_ by itself a judge: the hand-written
   tests are); `node scripts/musicxml-fixtures.mjs check` runs the same comparison over every tune in `abc-music/`
-  (85 tunes, 4,881 notes at the time of writing; the one it cannot write is a tie between a triplet and a plain note,
+  (86 tunes, 4,901 notes at the time of writing; the one it cannot write is a tie between a triplet and a plain note,
   which has no single written value).
+- **Real-world idioms (phase 5).** `musicxml-idioms.test.ts` (120 tests) imitates what MuseScore 4, Finale, Sibelius,
+  Dorico and Noteflight write around the notes (from knowledge of their output, not copies of real exports): `<defaults>`,
+  `<credit>`, `<encoding>`, `<print>`/`<system-layout>`, `<part-group>` with several `<score-instrument>`/`<midi-instrument>`,
+  `<direction>` with words/dynamics/wedge/rehearsal/segno/coda and `<sound dacapo|segno|coda|fine>`, `<harmony>`,
+  `<figured-bass>` (which has its own `<duration>`; it is not a note), `<lyric>`, articulations/ornaments/fermatas/arpeggios,
+  a piano-like two-staff part with clef changes, Dorico's `single-number`/`dotted-note` time symbols and 768 divisions,
+  `<key><cancel>` and `<key-step>`/`<key-accidental>` signatures, odd measure numbers ("X1", "0", "", "12a") and
+  `implicit="yes"` measures mid-piece, `<tie>` without `<tied>` and the reverse, grace notes with `<duration>0</duration>`,
+  `<tuplet bracket="no">` with `<normal-type>`, multi-measure rests, `<bookmark>`/`<link>`/`<grouping>`, CRLF files; plus a
+  structural fuzz (every element type of the minuet fixture removed, emptied, or filled with `x`, `-1`, `99999999999` or
+  `1e400`: never an internal failure). **Two real gaps were found and fixed with regression tests:** (1) a title or composer
+  that exists only as a `<credit>` (`<credit-type>title|composer</credit-type>`, how Finale and Sibelius store it) was
+  lost: it is now the fallback after `<work-title>`/`<movement-title>` and `<creator type="composer">`; (2) a decimal
+  `<divisions>` ("2.0") was rejected and replaced by 1, making every duration wrong: it is now read as a number.
+  **Decided not to support:** playing several staves/voices at once; `<harmony>` chord symbols and lyrics (read and
+  ignored); dynamics and ornaments (ignored, not played); `<print-object="no">` on a _pitched_ note does not hide it (a
+  hidden note still sounds, so it is practiced); automatic beaming for files with no `<beam>`; microtones (rounded);
+  nested tuplets beyond one level; `<senza-misura>`; `<divisions>` changes are supported, but a `<time>` for one staff only
+  applies when its `number` matches the practiced staff.
+- **Example library.** `musicxml-music/` (repo root, with its own README) holds MusicXML versions of four ABC examples
+  (`g-major-scale-2-octaves`, `01_g-major-arpeggio`, `frere-jacques`, and the new self-made `abc-music/little-waltz.abc`
+  with a pickup, repeat, tie, slur, triplet and fingers) and `little-waltz.mxl` (compressed). They are **generated** by
+  `node packages/core/scripts/musicxml-fixtures.mjs examples` (read back and compared before writing), never typed and never
+  exported by a real editor. `musicxml-examples.test.ts` (18) reads every file there through `parseSheetMusic` and checks:
+  no warnings, equal to the source ABC (`compareVoices`), practicable, a play-along plan, and every bar drawn inside the
+  view box at two widths.
 - **Known differences from ABC.** MusicXML rests carry no beam flag (ABC sets it for a note written right after a rest;
   the layout breaks beams at rests anyway); a note's `unitNoteLength` is ABC's default for the meter (MusicXML has no
   unit length); the tune has no `referenceNumber`; part ids ('P1') replace ABC's voice ids.
@@ -1073,7 +1099,7 @@ in-session features (e.g. a running streak) work correctly.
 
 From the repo root:
 
-- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **38 test files, 1,231 tests**, all passing.
+- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **40 test files, 1,369 tests**, all passing.
 - `pnpm --filter @violin/core test:watch` — Vitest watch mode.
 - `pnpm --filter @violin/core typecheck` — `tsc --noEmit`.
 - `pnpm test` / `pnpm typecheck` / `pnpm lint` from the repo root also cover this package (via `pnpm -r --if-present`) alongside every other workspace package.

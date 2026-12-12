@@ -521,9 +521,9 @@ function readPart(
     for (const child of measureElement.children) {
       switch (child.name) {
         case 'attributes': {
-          const newDivisions = parseIntStrict(childText(child, 'divisions'));
+          const newDivisions = parseNumberStrict(childText(child, 'divisions'));
           if (newDivisions !== undefined) {
-            if (newDivisions >= 1 && newDivisions <= MAX_DIVISIONS) divisions = newDivisions;
+            if (newDivisions > 0 && newDivisions <= MAX_DIVISIONS) divisions = newDivisions;
             else
               diagnostics.warn(`Unusable <divisions> ${newDivisions}; the previous value is kept.`);
           }
@@ -1434,6 +1434,22 @@ function timewiseToPartwise(root: XmlElement): XmlElement {
   };
 }
 
+/**
+ * The text of the first `<credit>` of the given `<credit-type>` ("title", "composer"), the words
+ * joined with a space: where Finale and Sibelius put a score's title when it has no `<work-title>`.
+ */
+function creditText(root: XmlElement, creditType: string): string | undefined {
+  for (const credit of childrenNamed(root, 'credit')) {
+    if (!childrenNamed(credit, 'credit-type').some((t) => t.text.trim() === creditType)) continue;
+    const words = childrenNamed(credit, 'credit-words')
+      .map((w) => w.text.trim())
+      .filter((w) => w !== '')
+      .join(' ');
+    if (words !== '') return words;
+  }
+  return undefined;
+}
+
 const NOT_MUSICXML =
   'This file is not a MusicXML score (expected a <score-partwise> or <score-timewise> document).';
 
@@ -1574,15 +1590,19 @@ function parseMusicXmlUnchecked(text: string): AbcParseResult {
   const meter = lead.meterAtStart;
   const unitNoteLength = meter === undefined || meter.barLengthWhole >= 0.75 ? 1 / 8 : 1 / 16;
   const identification = firstChild(root, 'identification');
-  const composer = identification
-    ? childrenNamed(identification, 'creator')
-        .filter((creator) => creator.attributes.type === 'composer')
-        .map((creator) => creator.text.trim())
-        .find((name) => name !== '')
-    : undefined;
+  const composer =
+    (identification
+      ? childrenNamed(identification, 'creator')
+          .filter((creator) => creator.attributes.type === 'composer')
+          .map((creator) => creator.text.trim())
+          .find((name) => name !== '')
+      : undefined) ?? creditText(root, 'composer');
   const work = firstChild(root, 'work');
   const title =
-    (work ? childText(work, 'work-title') : undefined) ?? childText(root, 'movement-title') ?? '';
+    (work ? childText(work, 'work-title') : undefined) ??
+    childText(root, 'movement-title') ??
+    creditText(root, 'title') ??
+    '';
 
   const tune: AbcTune = {
     index: 0,

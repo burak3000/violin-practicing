@@ -7,6 +7,11 @@
  *       Regenerates the fixture pairs in src/musicxml/test-fixtures/ (`<name>.abc` +
  *       `<name>.musicxml`). Run it from packages/core after changing the list below.
  *
+ *   node scripts/musicxml-fixtures.mjs examples
+ *       Writes the example library `musicxml-music/` at the repo root (see its README):
+ *       the pieces listed in EXAMPLES from their abc-music source, plus a compressed
+ *       `.mxl` for those marked so. Each is read back and compared before it is written.
+ *
  *   node scripts/musicxml-fixtures.mjs check [--files ../../abc-music]
  *       For every tune of every `.abc` file under --files: parse it with `parseAbc`,
  *       write it as MusicXML, parse that with `parseMusicXml`, and print every
@@ -51,6 +56,7 @@ await build({
     abc: join(coreRoot, 'src/abc/abc-parser.ts'),
     musicxml: join(coreRoot, 'src/musicxml/musicxml-parser.ts'),
     equivalence: join(coreRoot, 'src/musicxml/test-support/equivalence.ts'),
+    zip: join(coreRoot, 'src/musicxml/test-support/zip-builder.ts'),
   },
   bundle: true,
   format: 'cjs',
@@ -62,6 +68,7 @@ const requireBundle = createRequire(import.meta.url);
 const { parseAbc } = requireBundle(join(outDir, 'abc.js'));
 const { parseMusicXml } = requireBundle(join(outDir, 'musicxml.js'));
 const { compareVoices } = requireBundle(join(outDir, 'equivalence.js'));
+const { buildZip, museScoreContainer } = requireBundle(join(outDir, 'zip.js'));
 
 // --- Note values ---------------------------------------------------------------------------
 
@@ -130,7 +137,7 @@ function keyFifths(element) {
 }
 
 /** One tune's first voice as a MusicXML `score-partwise` document. */
-function toMusicXml(tune) {
+function toMusicXml(tune, options = {}) {
   const voice = tune.voices[0];
   const score = voice.score;
   const elements = score.elements;
@@ -347,6 +354,7 @@ function toMusicXml(tune) {
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">\n' +
+    (options.comment ? `<!--\n${options.comment}\n-->\n` : '') +
     '<score-partwise version="4.0">\n' +
     title +
     composer +
@@ -450,8 +458,47 @@ function checkTune(label, tune) {
   return lines.length > 0 ? `${label}:\n  ${lines.join('\n  ')}` : undefined;
 }
 
+// --- The example library (`musicxml-music/` at the repo root) ------------------------------------------
+
+/** [output name, ABC file under abc-music/, also write a compressed .mxl?] */
+const EXAMPLES = [
+  ['g-major-scale-2-octaves', 'scales/g-major-scale-2-octaves.abc', false],
+  ['01_g-major-arpeggio', 'arpeggios/01_g-major-arpeggio.abc', false],
+  ['frere-jacques', 'frere-jacques.abc', false],
+  ['little-waltz', 'little-waltz.abc', true],
+];
+
+function writeExamples() {
+  const outputDir = join(repoRoot, 'musicxml-music');
+  mkdirSync(outputDir, { recursive: true });
+  for (const [name, abcPath, compressed] of EXAMPLES) {
+    const abc = readFileSync(join(repoRoot, 'abc-music', abcPath), 'utf8');
+    const tune = parseAbc(abc).tunes[0];
+    const comment =
+      `Generated from abc-music/${abcPath} by packages/core/scripts/musicxml-fixtures.mjs (examples),\n` +
+      'read back and compared with the ABC parser. Not exported by a notation editor.';
+    const xml = toMusicXml(tune, { comment });
+    const problem = checkTune(name, tune);
+    if (problem) throw new Error(problem);
+    writeFileSync(join(outputDir, `${name}.musicxml`), xml);
+    let line = `${name}.musicxml: ${tune.voices[0].notes.length} notes`;
+    if (compressed) {
+      const container = museScoreContainer(`${name}.musicxml`);
+      const archive = buildZip([
+        { name: 'META-INF/container.xml', data: container },
+        { name: `${name}.musicxml`, data: xml },
+      ]);
+      writeFileSync(join(outputDir, `${name}.mxl`), archive);
+      line += `, ${name}.mxl: ${archive.length} bytes (xml ${xml.length})`;
+    }
+    console.log(line);
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2);
-if (command === 'write') {
+if (command === 'examples') {
+  writeExamples();
+} else if (command === 'write') {
   mkdirSync(fixtureDir, { recursive: true });
   for (const [name, abc] of fixtureSources()) {
     const tune = parseAbc(abc).tunes[0];
@@ -480,6 +527,8 @@ if (command === 'write') {
   for (const problem of problems) console.log(problem);
   process.exit(problems.length > 0 ? 1 : 0);
 } else {
-  console.error('Usage: node scripts/musicxml-fixtures.mjs write | check [--files <dir>]');
+  console.error(
+    'Usage: node scripts/musicxml-fixtures.mjs write | examples | check [--files <dir>]',
+  );
   process.exit(2);
 }

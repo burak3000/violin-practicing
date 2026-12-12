@@ -1858,7 +1858,8 @@ K:C
   it('draws every bar of every example piece without leaving the view box', async () => {
     const { readdirSync, readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
-    const dir = new URL('../../../../abc-music/', import.meta.url).pathname;
+    const { fileURLToPath } = await import('node:url');
+    const dir = fileURLToPath(new URL('../../../../abc-music/', import.meta.url));
     let checked = 0;
     for (const entry of readdirSync(dir, { recursive: true }) as string[]) {
       if (!entry.endsWith('.abc')) continue;

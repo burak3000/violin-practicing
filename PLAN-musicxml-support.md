@@ -61,6 +61,8 @@ _Status: done. Bytes via `File.arrayBuffer()` (no base64, no new native module);
 
 ### Phase 5 - Example files, docs, final checks
 
+_Status: done (see "Final status" at the end)._
+
 - `musicxml-music/` at repo root with a few examples (a scale, an arpeggio, a short tune with a pickup and repeats, one `.mxl`), public-domain or self-made only. Extend core's "draws every bar of every example piece" style test to them if cheap.
 - Update root `CLAUDE.md` (status paragraph, short), `packages/core/CLAUDE.md` (a "MusicXML" section: mapping rules, limits, what is ignored, known differences from ABC), and the README-style note in the examples folder.
 - Final: whole-repo typecheck/lint/format/test, `expo export` for both platforms, and an honest "Not verified" list (real device, packaged desktop app, MusicXML exported by real editors such as MuseScore/Finale/Sibelius - recommend the user to try one).
@@ -68,3 +70,36 @@ _Status: done. Bytes via `File.arrayBuffer()` (no base64, no new native module);
 ## Out of scope
 
 Playing multi-staff/multi-voice at once, grace notes, ornaments, lyrics, `score-timewise` (unless trivial), expanding repeats, MusicXML export, any change to scoring or the play-along engine.
+
+## Final status
+
+All five phases are done and committed on `feature/musicxml-support` (not pushed).
+
+| Phase | What                                                                                           | Where                                                           |
+| ----- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| 1     | XML reader + `parseMusicXml` (`score-partwise`, and `score-timewise` regrouped)                | `packages/core/src/musicxml/`                                   |
+| 2     | Self-written inflate + ZIP/`.mxl` reader, UTF-8/UTF-16 decoding, `parseSheetMusic`             | `packages/core/src/musicxml/`, `packages/core/src/sheet-music/` |
+| 3     | Desktop import (`File.arrayBuffer()` + `parseSheetMusic`), vitest 3.x pinned in `apps/desktop` | `apps/desktop/src/sheet-music-file.ts`                          |
+| 4     | Mobile import (bytes via `File.arrayBuffer()`, no new native module)                           | `apps/mobile/src/practice/sheet-music-file.ts`                  |
+| 5     | Example library, real-world idiom tests, docs, final gate                                      | `musicxml-music/`, `abc-music/little-waltz.abc`                 |
+
+Decisions worth remembering: no new dependency (no `fflate`); MusicXML is read into the same `AbcParseResult` as ABC, so scoring,
+play-along and layout are untouched; a multi-part file practices its first part and shows a warning (no part picker);
+the ABC tab keeps its name; the file-reading glue is duplicated in desktop and mobile on purpose.
+
+Fixed late, with regression tests (phase 5): a title/composer stored only in `<credit>` blocks was lost; a decimal
+`<divisions>` ("2.0") was misread as 1.
+
+### Not verified
+
+- **No file from a real notation editor** (MuseScore, Finale, Sibelius, Dorico, Noteflight) was ever read. Every fixture and
+  example is hand-written or generated from ABC; the idiom tests imitate what those programs write from knowledge of their
+  output. Try real exports.
+- Real devices: nothing was run on iOS or Android (the OS file picker's handling of `.mxl`/`.musicxml`, `File.arrayBuffer()`
+  on a large file, the self-written inflate's speed on Hermes, memory for large scores).
+- The packaged desktop app (`pnpm package`/`make`) and the OS file dialog's filter were not run (only the renderer was driven
+  in a browser and `vite build` was run).
+- Scoring a MusicXML piece with real or synthetic pitch frames in the UI was not repeated for MusicXML (the scoring path is
+  the ABC one and unchanged).
+- Large real-world scores for performance (the biggest tested are a 763-note piece and a synthetic 24,000-note one).
+- A multi-part file practices only its first part (no part picker); playing several staves/voices at once is out of scope.
