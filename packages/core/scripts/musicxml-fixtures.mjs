@@ -12,6 +12,10 @@
  *       the pieces listed in EXAMPLES from their abc-music source, plus a compressed
  *       `.mxl` for those marked so. Each is read back and compared before it is written.
  *
+ *   node scripts/musicxml-fixtures.mjs positions
+ *       Writes musicxml-music/positions/: one MusicXML file per tune of the 1st, 2nd and 3rd
+ *       position files in abc-music/positions/ (see POSITION_FILES), each checked as above.
+ *
  *   node scripts/musicxml-fixtures.mjs check [--files ../../abc-music]
  *       For every tune of every `.abc` file under --files: parse it with `parseAbc`,
  *       write it as MusicXML, parse that with `parseMusicXml`, and print every
@@ -495,9 +499,48 @@ function writeExamples() {
   }
 }
 
+// --- Position practice (`musicxml-music/positions/`) ---------------------------------------------------
+
+/**
+ * ABC files under abc-music/positions/ that are converted, one MusicXML file per tune (a MusicXML
+ * file holds one piece, an ABC file may hold many). Output: musicxml-music/positions/<file
+ * base name>/<NN>-<title slug>.musicxml, NN being the tune's 1-based place in its ABC file.
+ */
+const POSITION_FILES = ['p1-first-position', 'p2-second-position', 'p3-third-position'];
+
+function slugOf(title) {
+  return title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function writePositions() {
+  for (const base of POSITION_FILES) {
+    const abcPath = `positions/${base}.abc`;
+    const text = readFileSync(join(repoRoot, 'abc-music', abcPath), 'utf8');
+    const dir = join(repoRoot, 'musicxml-music', 'positions', base);
+    mkdirSync(dir, { recursive: true });
+    for (const tune of parseAbc(text).tunes) {
+      if (tune.voices[0].notes.length === 0) continue;
+      const problem = checkTune(`${abcPath} #${tune.index + 1}`, tune);
+      if (problem) throw new Error(problem);
+      const number = String(tune.index + 1).padStart(2, '0');
+      const name = `${number}-${slugOf(tune.title.replace(/^P\d+-\d+\s+/, ''))}.musicxml`;
+      const comment =
+        `Generated from abc-music/${abcPath} (tune ${tune.index + 1}) by packages/core/scripts/musicxml-fixtures.mjs (positions),\n` +
+        'read back and compared with the ABC parser. Not exported by a notation editor.';
+      writeFileSync(join(dir, name), toMusicXml(tune, { comment }));
+      console.log(`${base}/${name}: ${tune.voices[0].notes.length} notes`);
+    }
+  }
+}
+
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'examples') {
   writeExamples();
+} else if (command === 'positions') {
+  writePositions();
 } else if (command === 'write') {
   mkdirSync(fixtureDir, { recursive: true });
   for (const [name, abc] of fixtureSources()) {
@@ -528,7 +571,7 @@ if (command === 'examples') {
   process.exit(problems.length > 0 ? 1 : 0);
 } else {
   console.error(
-    'Usage: node scripts/musicxml-fixtures.mjs write | examples | check [--files <dir>]',
+    'Usage: node scripts/musicxml-fixtures.mjs write | examples | positions | check [--files <dir>]',
   );
   process.exit(2);
 }

@@ -24,10 +24,24 @@ function filesUnder(dir: string, extensions: readonly string[]): string[] {
     .map((entry) => join(dir, entry));
 }
 
-/** The ABC file with the same base name as an example, anywhere under `abc-music/`. */
-function sourceAbcFor(file: string): string | undefined {
+/**
+ * The ABC file and tune an example comes from. A file directly in `musicxml-music/` is the first tune of
+ * the ABC file with the same base name anywhere under `abc-music/`. A file in `musicxml-music/positions/<base>/`
+ * named `NN-<slug>.musicxml` is tune NN of `abc-music/positions/<base>.abc` (one MusicXML file per tune).
+ */
+function sourceAbcFor(file: string): { path: string; tuneIndex: number } | undefined {
+  const relative = file.slice(EXAMPLES_DIR.length).split(/[\\/]/);
+  if (relative.length === 3 && relative[0] === 'positions') {
+    const number = /^(\d+)-/.exec(relative[2]!);
+    if (!number) return undefined;
+    const path = join(ABC_DIR, 'positions', `${relative[1]}.abc`);
+    return { path, tuneIndex: Number(number[1]) - 1 };
+  }
   const name = basename(file, extname(file));
-  return filesUnder(ABC_DIR, ['.abc']).find((candidate) => basename(candidate, '.abc') === name);
+  const path = filesUnder(ABC_DIR, ['.abc']).find(
+    (candidate) => basename(candidate, '.abc') === name,
+  );
+  return path === undefined ? undefined : { path, tuneIndex: 0 };
 }
 
 const examples = filesUnder(EXAMPLES_DIR, ['.musicxml', '.xml', '.mxl']);
@@ -60,7 +74,7 @@ describe('the musicxml-music/ example library', () => {
       it('is the same music as its source ABC file', () => {
         const abcFile = sourceAbcFor(file);
         expect(abcFile, `no abc-music/**/${basename(file, extname(file))}.abc`).toBeDefined();
-        const abc = parseAbc(readFileSync(abcFile!, 'utf8')).tunes[0]!;
+        const abc = parseAbc(readFileSync(abcFile!.path, 'utf8')).tunes[abcFile!.tuneIndex]!;
         const tune = result.tunes[0]!;
         expect(compareVoices(abc.voices[0]!, tune.voices[0]!)).toEqual([]);
         expect(tune.title).toBe(abc.title);
