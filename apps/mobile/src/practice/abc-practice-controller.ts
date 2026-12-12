@@ -2,8 +2,9 @@
  * ABC Notation practice (mobile): import an ABC file, pick a tune, and
  * practice its notes in order -- the sheet-music sibling of Playing Practice,
  * and the mobile counterpart of `apps/desktop/src/abc-practice-ui.ts`.
- * Parsing and the sequence conversion are `packages/core`'s `parseAbc` /
- * `buildAbcPracticeSequence` (shared with desktop).
+ * Parsing and the sequence conversion are `packages/core`'s `parseSheetMusic`
+ * (ABC, MusicXML and compressed `.mxl`, read from bytes) / `buildAbcPracticeSequence`
+ * (shared with desktop).
  *
  * There are two ways to practice a tune ("practice style"):
  *
@@ -79,6 +80,7 @@ import {
   fingerMarksOf,
   notesAtIndices,
   parseAbc,
+  type AbcParseResult,
   type AbcPiece,
   type AbcPracticeSequence,
   type AbcTune,
@@ -88,6 +90,7 @@ import {
   type PlayAlongRunView,
   type TempoSettings,
 } from '@violin/core';
+import { parseSheetMusicBytes } from './sheet-music-file';
 import {
   PracticeSessionRunner,
   type PlayingPracticeSessionViewState,
@@ -107,11 +110,13 @@ import {
  */
 export const MOBILE_FRAME_DELIVERY_LAG_MS = 30;
 
-/** A file the user picked: its display name and its decoded text. */
-export interface PickedAbcFile {
-  readonly name: string;
-  readonly text: string;
-}
+/**
+ * A file the user picked: its display name and its content, either as the file's raw bytes (what the
+ * real picker returns, for any of ABC, MusicXML and `.mxl`) or as already-decoded ABC text.
+ */
+export type PickedAbcFile =
+  | { readonly name: string; readonly bytes: Uint8Array }
+  | { readonly name: string; readonly text: string };
 
 /**
  * Shows the system file picker. Resolves `undefined` if the user cancelled;
@@ -407,7 +412,8 @@ export class AbcPracticeController {
     try {
       const picked = await this.pickFile();
       if (picked) {
-        this.loadText(picked.name, picked.text);
+        if ('bytes' in picked) this.loadBytes(picked.name, picked.bytes);
+        else this.loadText(picked.name, picked.text);
         return;
       }
     } catch (err) {
@@ -427,15 +433,35 @@ export class AbcPracticeController {
     this.startError = undefined;
   }
 
-  /** Parses `text` as an ABC file and selects its first tune that has notes. Used by `importFile`; public so it can be driven directly. */
+  /** Parses a file's bytes (ABC, MusicXML or compressed `.mxl`, told apart by content) and selects its first tune that has notes. Used by `importFile`; public so it can be driven directly. */
+  loadBytes(name: string, bytes: Uint8Array): void {
+    this.fileName = name;
+    const result = parseSheetMusicBytes(name, bytes);
+    if (!result.ok) {
+      this.setLoadError(result.error);
+      this.emit();
+      return;
+    }
+    this.acceptParsed(result);
+  }
+
+  /** Parses `text` as an ABC file and selects its first tune that has notes. Kept for callers that already have ABC text; a picked file arrives as bytes (`loadBytes`). */
   loadText(name: string, text: string): void {
     this.fileName = name;
-    const result = parseAbc(text);
+    const result: AbcParseResult = parseAbc(text);
     if (result.tunes.length === 0) {
       this.setLoadError(result.warnings.join(' '));
       this.emit();
       return;
     }
+    this.acceptParsed(result);
+  }
+
+  /** The shared tail of loading: takes the parsed tunes and resets what belonged to the previous file. */
+  private acceptParsed(result: {
+    readonly tunes: readonly AbcTune[];
+    readonly warnings: readonly string[];
+  }): void {
     this.loadError = undefined;
     this.tunes = result.tunes;
     this.fileWarnings = result.warnings;

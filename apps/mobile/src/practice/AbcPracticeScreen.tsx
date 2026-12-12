@@ -23,7 +23,7 @@ import { TempoSettings } from './TempoSettings';
 
 /**
  * The mobile ABC Notation screen, the RN analogue of apps/desktop's
- * `#abc-practice` section: import an ABC file, pick a tune, optionally
+ * `#abc-practice` section: import an ABC or MusicXML file, pick a tune, optionally
  * transpose by octaves, choose how to practice it, then practice its notes in
  * order. Two styles:
  *
@@ -202,12 +202,12 @@ function ImportPanel({
   return (
     <View style={styles.importBlock}>
       <Text style={styles.intro}>
-        Import a sheet-music file in ABC notation (.abc) and practice it: play along with a beat, or
-        let the app wait for each note.
+        Import a sheet-music file (ABC, MusicXML or compressed MusicXML: .abc, .musicxml, .xml,
+        .mxl) and practice it: play along with a beat, or let the app wait for each note.
       </Text>
 
       <PillButton
-        label={viewState.loading ? 'Opening…' : 'Import ABC file…'}
+        label={viewState.loading ? 'Opening…' : 'Import sheet music…'}
         onPress={onImport}
         disabled={viewState.loading}
         primary

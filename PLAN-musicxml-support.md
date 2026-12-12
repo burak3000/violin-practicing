@@ -53,6 +53,8 @@ _Status: done. `apps/desktop/src/sheet-music-file.ts` + vitest 3.x in the deskto
 
 ### Phase 4 - Mobile app
 
+_Status: done. Bytes via `File.arrayBuffer()` (no base64, no new native module); glue in `apps/mobile/src/practice/sheet-music-file.ts`; `expo export` bundles both platforms with the new core code (see `apps/mobile/CLAUDE.md`, "Importing MusicXML")._
+
 - `apps/mobile/src/practice/abc-file-picker.ts`, `abc-practice-controller.ts`, `AbcPracticeScreen.tsx`: read the picked file as bytes (base64 via expo-file-system, as the current picker does for text, or whatever it uses), call the shared entry point. Update copy. No new native module (so no dev-client rebuild).
 - Extend `abc-practice-controller.test.ts` with MusicXML and `.mxl` cases. `expo export` for both platforms must still bundle (watch `fflate`/Metro resolution, see the Metro note in the root CLAUDE.md).
 - `apps/mobile/CLAUDE.md` section.
