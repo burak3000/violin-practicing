@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <!--
-Generated from abc-music/positions/p2-second-position.abc (tune 6) by packages/core/scripts/musicxml-fixtures.mjs (positions),
+Generated from abc-music/positions/p2-second-position.abc (tune 6) by packages/core/scripts/musicxml-fixtures.mjs (library),
 read back and compared with the ABC parser. Not exported by a notation editor.
 -->
 <score-partwise version="4.0">

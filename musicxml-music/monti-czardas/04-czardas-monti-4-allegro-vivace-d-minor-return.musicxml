@@ -1,0 +1,749 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<!--
+Generated from abc-music/monti-czardas.abc (tune 4) by packages/core/scripts/musicxml-fixtures.mjs (library),
+read back and compared with the ABC parser. Not exported by a notation editor.
+-->
+<score-partwise version="4.0">
+  <work><work-title>Czardas (Monti) - 4. Allegro vivace (D minor, return)</work-title></work>
+  <identification><creator type="composer">Vittorio Monti (1904)</creator></identification>
+  <part-list><score-part id="P1"><part-name>Violin</part-name></score-part></part-list>
+  <part id="P1">
+  <measure number="1">
+    <attributes>
+      <divisions>4</divisions>
+      <key><fifths>-1</fifths></key>
+      <time><beats>2</beats><beat-type>4</beat-type></time>
+    </attributes>
+    <direction placement="above">
+      <direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>96</per-minute></metronome></direction-type>
+      <sound tempo="96"/>
+    </direction>
+    <note>
+      <pitch><step>C</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="2">
+    <note>
+      <pitch><step>C</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="3">
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>D</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="4">
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>6</duration>
+      <voice>1</voice>
+      <type>quarter</type>
+      <dot/>
+    </note>
+    <note>
+      <rest/>
+      <duration>2</duration>
+      <voice>1</voice>
+      <type>eighth</type>
+    </note>
+  </measure>
+  <measure number="5">
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><alter>1</alter><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="6">
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><alter>1</alter><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="7">
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><alter>1</alter><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>D</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>D</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="8">
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>6</duration>
+      <voice>1</voice>
+      <type>quarter</type>
+      <dot/>
+    </note>
+    <note>
+      <rest/>
+      <duration>2</duration>
+      <voice>1</voice>
+      <type>eighth</type>
+    </note>
+  </measure>
+  <measure number="9">
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="10">
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="11">
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="12">
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="13">
+    <note>
+      <pitch><step>A</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><octave>4</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>D</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>E</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>F</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+  </measure>
+  <measure number="14">
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <note>
+      <pitch><step>G</step><alter>1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">begin</beam>
+    </note>
+    <note>
+      <pitch><step>A</step><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>B</step><alter>-1</alter><octave>5</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">continue</beam>
+    </note>
+    <note>
+      <pitch><step>C</step><alter>1</alter><octave>6</octave></pitch>
+      <duration>1</duration>
+      <voice>1</voice>
+      <type>16th</type>
+      <beam number="1">end</beam>
+    </note>
+    <barline location="right"><bar-style>light-light</bar-style></barline>
+  </measure>
+  </part>
+</score-partwise>

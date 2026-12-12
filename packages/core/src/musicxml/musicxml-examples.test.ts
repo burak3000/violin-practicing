@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -25,23 +25,19 @@ function filesUnder(dir: string, extensions: readonly string[]): string[] {
 }
 
 /**
- * The ABC file and tune an example comes from. A file directly in `musicxml-music/` is the first tune of
- * the ABC file with the same base name anywhere under `abc-music/`. A file in `musicxml-music/positions/<base>/`
- * named `NN-<slug>.musicxml` is tune NN of `abc-music/positions/<base>.abc` (one MusicXML file per tune).
+ * The ABC file and tune an example comes from. The library mirrors `abc-music/`: `<dir>/<name>.musicxml`
+ * (or `.mxl`) is the first tune of `abc-music/<dir>/<name>.abc`; `<dir>/<name>/NN-<title>.musicxml` is
+ * tune NN (1-based) of `abc-music/<dir>/<name>.abc` (one MusicXML file per tune of a multi-tune file).
  */
 function sourceAbcFor(file: string): { path: string; tuneIndex: number } | undefined {
   const relative = file.slice(EXAMPLES_DIR.length).split(/[\\/]/);
-  if (relative.length === 3 && relative[0] === 'positions') {
-    const number = /^(\d+)-/.exec(relative[2]!);
-    if (!number) return undefined;
-    const path = join(ABC_DIR, 'positions', `${relative[1]}.abc`);
-    return { path, tuneIndex: Number(number[1]) - 1 };
-  }
-  const name = basename(file, extname(file));
-  const path = filesUnder(ABC_DIR, ['.abc']).find(
-    (candidate) => basename(candidate, '.abc') === name,
-  );
-  return path === undefined ? undefined : { path, tuneIndex: 0 };
+  const last = relative.pop()!;
+  const direct = join(ABC_DIR, ...relative, `${basename(last, extname(last))}.abc`);
+  if (existsSync(direct)) return { path: direct, tuneIndex: 0 };
+  const number = /^(\d+)-/.exec(last);
+  if (!number || relative.length === 0) return undefined;
+  const path = join(ABC_DIR, `${relative.join('/')}.abc`);
+  return existsSync(path) ? { path, tuneIndex: Number(number[1]) - 1 } : undefined;
 }
 
 const examples = filesUnder(EXAMPLES_DIR, ['.musicxml', '.xml', '.mxl']);
@@ -51,6 +47,38 @@ describe('the musicxml-music/ example library', () => {
     expect(examples.length).toBeGreaterThanOrEqual(5);
     expect(examples.some((f) => f.endsWith('.musicxml'))).toBe(true);
     expect(examples.some((f) => f.endsWith('.mxl'))).toBe(true);
+  });
+
+  it('has a MusicXML file for every practicable tune of every ABC file (bar the known exception)', () => {
+    // monti-czardas.abc tune 1 has a tie between a triplet note and a plain note, which MusicXML
+    // cannot write as one exact note value; the writer leaves it out rather than approximate it.
+    const knownMissing = new Set(['monti-czardas/01-czardas-monti-1-largo.musicxml']);
+    const missing: string[] = [];
+    let expected = 0;
+    for (const abcFile of filesUnder(ABC_DIR, ['.abc'])) {
+      const relative = abcFile
+        .slice(ABC_DIR.length)
+        .replace(/\\/g, '/')
+        .replace(/\.abc$/, '');
+      const tunes = parseAbc(readFileSync(abcFile, 'utf8')).tunes.filter(
+        (tune) => tune.voices[0]!.notes.length > 0,
+      );
+      for (const tune of tunes) {
+        const slug = tune.title
+          .replace(/^P\d+-\d+\s+/, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        const target =
+          tunes.length === 1
+            ? `${relative}.musicxml`
+            : `${relative}/${String(tune.index + 1).padStart(2, '0')}-${slug || 'tune'}.musicxml`;
+        expected += 1;
+        if (!existsSync(join(EXAMPLES_DIR, target))) missing.push(target);
+      }
+    }
+    expect(expected).toBeGreaterThan(80);
+    expect(missing.filter((m) => !knownMissing.has(m))).toEqual([]);
   });
 
   it('has a README that says no file came from a real editor', () => {
@@ -73,7 +101,7 @@ describe('the musicxml-music/ example library', () => {
 
       it('is the same music as its source ABC file', () => {
         const abcFile = sourceAbcFor(file);
-        expect(abcFile, `no abc-music/**/${basename(file, extname(file))}.abc`).toBeDefined();
+        expect(abcFile, `no source ABC file/tune for ${file}`).toBeDefined();
         const abc = parseAbc(readFileSync(abcFile!.path, 'utf8')).tunes[abcFile!.tuneIndex]!;
         const tune = result.tunes[0]!;
         expect(compareVoices(abc.voices[0]!, tune.voices[0]!)).toEqual([]);

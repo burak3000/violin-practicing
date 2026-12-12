@@ -7,14 +7,10 @@
  *       Regenerates the fixture pairs in src/musicxml/test-fixtures/ (`<name>.abc` +
  *       `<name>.musicxml`). Run it from packages/core after changing the list below.
  *
- *   node scripts/musicxml-fixtures.mjs examples
- *       Writes the example library `musicxml-music/` at the repo root (see its README):
- *       the pieces listed in EXAMPLES from their abc-music source, plus a compressed
- *       `.mxl` for those marked so. Each is read back and compared before it is written.
- *
- *   node scripts/musicxml-fixtures.mjs positions
- *       Writes musicxml-music/positions/: one MusicXML file per tune of the 1st, 2nd and 3rd
- *       position files in abc-music/positions/ (see POSITION_FILES), each checked as above.
+ *   node scripts/musicxml-fixtures.mjs library
+ *       Writes the MusicXML library `musicxml-music/` at the repo root: one MusicXML file per
+ *       tune of every `.abc` file under abc-music/, mirroring its folders (see writeLibrary and the
+ *       library's README). Each is read back and compared with the ABC parse before it is written.
  *
  *   node scripts/musicxml-fixtures.mjs check [--files ../../abc-music]
  *       For every tune of every `.abc` file under --files: parse it with `parseAbc`,
@@ -462,51 +458,10 @@ function checkTune(label, tune) {
   return lines.length > 0 ? `${label}:\n  ${lines.join('\n  ')}` : undefined;
 }
 
-// --- The example library (`musicxml-music/` at the repo root) ------------------------------------------
+// --- The MusicXML library (`musicxml-music/` at the repo root) ------------------------------------------
 
-/** [output name, ABC file under abc-music/, also write a compressed .mxl?] */
-const EXAMPLES = [
-  ['g-major-scale-2-octaves', 'scales/g-major-scale-2-octaves.abc', false],
-  ['01_g-major-arpeggio', 'arpeggios/01_g-major-arpeggio.abc', false],
-  ['frere-jacques', 'frere-jacques.abc', false],
-  ['little-waltz', 'little-waltz.abc', true],
-];
-
-function writeExamples() {
-  const outputDir = join(repoRoot, 'musicxml-music');
-  mkdirSync(outputDir, { recursive: true });
-  for (const [name, abcPath, compressed] of EXAMPLES) {
-    const abc = readFileSync(join(repoRoot, 'abc-music', abcPath), 'utf8');
-    const tune = parseAbc(abc).tunes[0];
-    const comment =
-      `Generated from abc-music/${abcPath} by packages/core/scripts/musicxml-fixtures.mjs (examples),\n` +
-      'read back and compared with the ABC parser. Not exported by a notation editor.';
-    const xml = toMusicXml(tune, { comment });
-    const problem = checkTune(name, tune);
-    if (problem) throw new Error(problem);
-    writeFileSync(join(outputDir, `${name}.musicxml`), xml);
-    let line = `${name}.musicxml: ${tune.voices[0].notes.length} notes`;
-    if (compressed) {
-      const container = museScoreContainer(`${name}.musicxml`);
-      const archive = buildZip([
-        { name: 'META-INF/container.xml', data: container },
-        { name: `${name}.musicxml`, data: xml },
-      ]);
-      writeFileSync(join(outputDir, `${name}.mxl`), archive);
-      line += `, ${name}.mxl: ${archive.length} bytes (xml ${xml.length})`;
-    }
-    console.log(line);
-  }
-}
-
-// --- Position practice (`musicxml-music/positions/`) ---------------------------------------------------
-
-/**
- * ABC files under abc-music/positions/ that are converted, one MusicXML file per tune (a MusicXML
- * file holds one piece, an ABC file may hold many). Output: musicxml-music/positions/<file
- * base name>/<NN>-<title slug>.musicxml, NN being the tune's 1-based place in its ABC file.
- */
-const POSITION_FILES = ['p1-first-position', 'p2-second-position', 'p3-third-position'];
+/** ABC files (paths under abc-music/) that also get a compressed `.mxl` next to their `.musicxml`. */
+const ALSO_COMPRESSED = new Set(['little-waltz.abc']);
 
 function slugOf(title) {
   return title
@@ -515,32 +470,67 @@ function slugOf(title) {
     .replace(/^-+|-+$/g, '');
 }
 
-function writePositions() {
-  for (const base of POSITION_FILES) {
-    const abcPath = `positions/${base}.abc`;
-    const text = readFileSync(join(repoRoot, 'abc-music', abcPath), 'utf8');
-    const dir = join(repoRoot, 'musicxml-music', 'positions', base);
-    mkdirSync(dir, { recursive: true });
-    for (const tune of parseAbc(text).tunes) {
-      if (tune.voices[0].notes.length === 0) continue;
+/**
+ * Writes one MusicXML file for every tune of every `.abc` file under abc-music/, mirroring its folders. A
+ * file with one practicable tune becomes `<same path>.musicxml`; a file with several becomes a folder of
+ * the same name holding `NN-<title>.musicxml` (a MusicXML file holds one piece; NN is the tune's 1-based
+ * place in the ABC file, a leading "P1-01 " style numbering in the title is dropped from the name).
+ * Every tune is read back and compared with the ABC parse first; a tune that cannot be written exactly
+ * is reported and left out (never written approximately). Files that were already in musicxml-music/
+ * are overwritten; nothing else is deleted.
+ */
+function writeLibrary() {
+  const abcRoot = join(repoRoot, 'abc-music');
+  const outRoot = join(repoRoot, 'musicxml-music');
+  const skipped = [];
+  let files = 0;
+  let notes = 0;
+  for (const entry of readdirSync(abcRoot, { recursive: true }).sort()) {
+    if (!entry.endsWith('.abc')) continue;
+    const abcPath = entry.split('\\').join('/');
+    const tunes = parseAbc(readFileSync(join(abcRoot, entry), 'utf8')).tunes.filter(
+      (tune) => tune.voices[0].notes.length > 0,
+    );
+    const base = abcPath.slice(0, -'.abc'.length);
+    for (const tune of tunes) {
+      const target =
+        tunes.length === 1
+          ? `${base}.musicxml`
+          : `${base}/${String(tune.index + 1).padStart(2, '0')}-${
+              slugOf(tune.title.replace(/^P\d+-\d+\s+/, '')) || 'tune'
+            }.musicxml`;
       const problem = checkTune(`${abcPath} #${tune.index + 1}`, tune);
-      if (problem) throw new Error(problem);
-      const number = String(tune.index + 1).padStart(2, '0');
-      const name = `${number}-${slugOf(tune.title.replace(/^P\d+-\d+\s+/, ''))}.musicxml`;
+      if (problem) {
+        skipped.push(problem);
+        continue;
+      }
       const comment =
-        `Generated from abc-music/${abcPath} (tune ${tune.index + 1}) by packages/core/scripts/musicxml-fixtures.mjs (positions),\n` +
+        `Generated from abc-music/${abcPath}${tunes.length === 1 ? '' : ` (tune ${tune.index + 1})`} ` +
+        'by packages/core/scripts/musicxml-fixtures.mjs (library),\n' +
         'read back and compared with the ABC parser. Not exported by a notation editor.';
-      writeFileSync(join(dir, name), toMusicXml(tune, { comment }));
-      console.log(`${base}/${name}: ${tune.voices[0].notes.length} notes`);
+      const xml = toMusicXml(tune, { comment });
+      mkdirSync(join(outRoot, target, '..'), { recursive: true });
+      writeFileSync(join(outRoot, target), xml);
+      files += 1;
+      notes += tune.voices[0].notes.length;
+      if (ALSO_COMPRESSED.has(abcPath)) {
+        const name = target.split('/').pop();
+        const archive = buildZip([
+          { name: 'META-INF/container.xml', data: museScoreContainer(name) },
+          { name, data: xml },
+        ]);
+        writeFileSync(join(outRoot, target.replace(/\.musicxml$/, '.mxl')), archive);
+        files += 1;
+      }
     }
   }
+  console.log(`${files} files written, ${notes} notes; ${skipped.length} tune(s) left out.`);
+  for (const problem of skipped) console.log(`LEFT OUT: ${problem}`);
 }
 
 const [command, ...rest] = process.argv.slice(2);
-if (command === 'examples') {
-  writeExamples();
-} else if (command === 'positions') {
-  writePositions();
+if (command === 'library') {
+  writeLibrary();
 } else if (command === 'write') {
   mkdirSync(fixtureDir, { recursive: true });
   for (const [name, abc] of fixtureSources()) {
@@ -571,7 +561,7 @@ if (command === 'examples') {
   process.exit(problems.length > 0 ? 1 : 0);
 } else {
   console.error(
-    'Usage: node scripts/musicxml-fixtures.mjs write | examples | positions | check [--files <dir>]',
+    'Usage: node scripts/musicxml-fixtures.mjs write | library | check [--files <dir>]',
   );
   process.exit(2);
 }
