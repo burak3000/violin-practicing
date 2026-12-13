@@ -6,6 +6,8 @@ import { MakerRpm } from '@electron-forge/maker-rpm';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 
 const config: ForgeConfig = {
   packagerConfig: {
@@ -19,6 +21,25 @@ const config: ForgeConfig = {
     extendInfo: {
       NSMicrophoneUsageDescription:
         'Violin Practice uses microphone/line-in input to detect the pitch you are playing for real-time tuning feedback.',
+    },
+  },
+  hooks: {
+    // macOS only. Packager's default ad-hoc signature leaves the Info.plist unbound and
+    // names the code `com.github.Electron` (not the app's own bundle id). With that, macOS
+    // never shows the "allow microphone" prompt for the app (no dialog, no input), even though
+    // NSMicrophoneUsageDescription is set above. Re-signing ad-hoc (no certificate needed)
+    // with the bundle id binds the Info.plist, so the prompt appears. Not a real
+    // signature/notarization: Gatekeeper behaviour for downloaded copies is unchanged.
+    postPackage: async (_forgeConfig, options) => {
+      if (options.platform !== 'darwin') return;
+      for (const outputPath of options.outputPaths) {
+        const app = join(outputPath, 'Violin Practice.app');
+        execFileSync(
+          'codesign',
+          ['--force', '--deep', '--sign', '-', '--identifier', 'com.electron.violin-practice', app],
+          { stdio: 'inherit' },
+        );
+      }
     },
   },
   rebuildConfig: {},
