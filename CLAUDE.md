@@ -53,6 +53,10 @@ The violin's onboard preamp outputs a plain **analog** signal via a 1/4" (6.35mm
 - **Mobile**: Expo (React Native), **New Architecture enabled from the start** — confirmed, non-negotiable decision (see `temp/PLAN-violin-practice-app.md`'s "Confirmed architectural decisions"). Primary mic-capture path, **installed and wired as of Phase 4**: `react-native-audio-api`, requiring a custom dev client (Expo Go can't load it — `expo-dev-client` is now a real dependency). Conditional fallback if that path's go/no-go checkpoint fails on a real device: a Tuneo-style native TurboModule (plan's Phase 4b, not started — see `apps/mobile/CLAUDE.md`).
 - Share core logic/components between desktop and mobile **where it doesn't hurt performance**; when sharing and performance conflict, platform-specific implementation wins.
 
+## Sheet-music files: always copy them to iCloud
+
+The owner keeps their practice files in iCloud Drive, not on this machine: **`~/Library/Mobile Documents/com~apple~CloudDocs/keman/`** (`keman/abc-music/` for ABC, `keman/musicxml-music/` for MusicXML; the path has a space-free `com~apple~CloudDocs` part but quote it in shell). **Whenever you create or regenerate sheet-music files (ABC, MusicXML, `.mxl`), copy them there as well, always, without being asked** -- e.g. `rsync -a musicxml-music/ "$HOME/Library/Mobile Documents/com~apple~CloudDocs/keman/musicxml-music/"` (rsync, never `--delete`; it must not remove anything the owner added) -- and check the copy with `diff -rq`. The owner does not want these files kept only locally. The repo's `musicxml-music/` (and `abc-music/`) stay as the generator's output and the test input, so `musicxml-examples.test.ts` keeps working; iCloud is where the owner picks them up.
+
 ## Commands
 
 Prerequisites (installed via Homebrew during Phase 0 scaffolding): `pnpm`, `cmake`, `watchman`. Node itself is whatever `node -v` on this machine already reports.
