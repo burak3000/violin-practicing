@@ -984,14 +984,15 @@ point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file
   hidden note still sounds, so it is practiced); automatic beaming for files with no `<beam>`; microtones (rounded);
   nested tuplets beyond one level; `<senza-misura>`; `<divisions>` changes are supported, but a `<time>` for one staff only
   applies when its `number` matches the practiced staff.
-- **Example library.** `musicxml-music/` (repo root, with its own README) mirrors `abc-music/`: one MusicXML file per
-  practicable tune of every ABC file (87 files; a multi-tune ABC file becomes a folder of `NN-<title>.musicxml`, since a
-  MusicXML file holds one piece) and `little-waltz.mxl` (compressed). They are **generated** by
-  `node packages/core/scripts/musicxml-fixtures.mjs library` (each tune read back and compared before writing; a tune that
-  cannot be written exactly is left out, which is only `monti-czardas.abc` #1), never typed and never exported by a real
-  editor. `musicxml-examples.test.ts` reads every file there through `parseSheetMusic` and checks: no warnings, equal to
-  the source ABC tune (`compareVoices`), practicable, a play-along plan, every bar drawn inside the view box at two widths,
-  and that no practicable ABC tune lacks its file.
+- **Library (not in the repo).** One MusicXML file per practicable tune of every ABC file in `abc-music/` (86 `.musicxml`
+  plus `little-waltz.mxl`; a multi-tune ABC file becomes a folder of `NN-<title>.musicxml`, since a MusicXML file holds one
+  piece) lives only in the owner's iCloud folder `keman/musicxml-music/`, not in the repository. It is **generated** by
+  `node packages/core/scripts/musicxml-fixtures.mjs library [--out <dir>]` (default output: the iCloud folder; each tune read
+  back and compared before writing; a tune that cannot be written exactly is left out, which is only `monti-czardas.abc` #1;
+  the script also writes the library's README.md), never typed and never exported by a real editor.
+  `musicxml-examples.test.ts` runs that generator into a temporary folder and reads every file there through
+  `parseSheetMusic`, checking: no warnings, equal to the source ABC tune (`compareVoices`), practicable, a play-along plan,
+  every bar drawn inside the view box at two widths, and that no practicable ABC tune lacks its file.
 - **Known differences from ABC.** MusicXML rests carry no beam flag (ABC sets it for a note written right after a rest;
   the layout breaks beams at rests anyway); a note's `unitNoteLength` is ABC's default for the meter (MusicXML has no
   unit length); the tune has no `referenceNumber`; part ids ('P1') replace ABC's voice ids.

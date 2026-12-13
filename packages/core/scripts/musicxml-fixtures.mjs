@@ -8,9 +8,11 @@
  *       `<name>.musicxml`). Run it from packages/core after changing the list below.
  *
  *   node scripts/musicxml-fixtures.mjs library
- *       Writes the MusicXML library `musicxml-music/` at the repo root: one MusicXML file per
+ *       Writes the MusicXML library: one MusicXML file per
  *       tune of every `.abc` file under abc-music/, mirroring its folders (see writeLibrary and the
- *       library's README). Each is read back and compared with the ABC parse before it is written.
+ *       library's README) and a README.md. Each is read back and compared with the ABC parse before it
+ *       is written. The library is NOT kept in the repo: it goes to --out <dir>, by default the owner's
+ *       iCloud folder (keman/musicxml-music); the tests use a temp dir.
  *
  *   node scripts/musicxml-fixtures.mjs check [--files ../../abc-music]
  *       For every tune of every `.abc` file under --files: parse it with `parseAbc`,
@@ -35,8 +37,15 @@
  */
 
 import { createRequire } from 'node:module';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -458,7 +467,7 @@ function checkTune(label, tune) {
   return lines.length > 0 ? `${label}:\n  ${lines.join('\n  ')}` : undefined;
 }
 
-// --- The MusicXML library (`musicxml-music/` at the repo root) ------------------------------------------
+// --- The MusicXML library (kept in iCloud, not in the repo) ------------------------------------------
 
 /** ABC files (paths under abc-music/) that also get a compressed `.mxl` next to their `.musicxml`. */
 const ALSO_COMPRESSED = new Set(['little-waltz.abc']);
@@ -470,19 +479,27 @@ function slugOf(title) {
     .replace(/^-+|-+$/g, '');
 }
 
+/** Where the owner keeps the library (see the repo's CLAUDE.md): iCloud Drive, not this repository. */
+const ICLOUD_LIBRARY = join(
+  homedir(),
+  'Library/Mobile Documents/com~apple~CloudDocs/keman/musicxml-music',
+);
+
 /**
- * Writes one MusicXML file for every tune of every `.abc` file under abc-music/, mirroring its folders. A
- * file with one practicable tune becomes `<same path>.musicxml`; a file with several becomes a folder of
- * the same name holding `NN-<title>.musicxml` (a MusicXML file holds one piece; NN is the tune's 1-based
- * place in the ABC file, a leading "P1-01 " style numbering in the title is dropped from the name).
- * Every tune is read back and compared with the ABC parse first; a tune that cannot be written exactly
- * is reported and left out (never written approximately). Files that were already in musicxml-music/
- * are overwritten; nothing else is deleted.
+ * Writes one MusicXML file for every tune of every `.abc` file under abc-music/, mirroring its folders, and a
+ * README.md listing them. A file with one practicable tune becomes `<same path>.musicxml`; a file with several
+ * becomes a folder of the same name holding `NN-<title>.musicxml` (a MusicXML file holds one piece; NN is the
+ * tune's 1-based place in the ABC file, a leading "P1-01 " style numbering in the title is dropped from the
+ * name). Every tune is read back and compared with the ABC parse first; a tune that cannot be written exactly
+ * is reported and left out (never written approximately). Existing files are overwritten; nothing is deleted.
+ *
+ * The library is **not kept in this repository**: it goes to `outRoot`, by default the owner's iCloud folder.
+ * The tests run this with `--out <temp dir>` to check the generator's output.
  */
-function writeLibrary() {
+function writeLibrary(outRoot) {
   const abcRoot = join(repoRoot, 'abc-music');
-  const outRoot = join(repoRoot, 'musicxml-music');
   const skipped = [];
+  const rows = [];
   let files = 0;
   let notes = 0;
   for (const entry of readdirSync(abcRoot, { recursive: true }).sort()) {
@@ -511,26 +528,92 @@ function writeLibrary() {
       const xml = toMusicXml(tune, { comment });
       mkdirSync(join(outRoot, target, '..'), { recursive: true });
       writeFileSync(join(outRoot, target), xml);
+      const source =
+        tunes.length === 1
+          ? `\`abc-music/${abcPath}\``
+          : `tune ${tune.index + 1} of \`abc-music/${abcPath}\``;
+      rows.push([target, tune.title, source]);
       files += 1;
       notes += tune.voices[0].notes.length;
       if (ALSO_COMPRESSED.has(abcPath)) {
         const name = target.split('/').pop();
+        const mxl = target.replace(/\.musicxml$/, '.mxl');
         const archive = buildZip([
           { name: 'META-INF/container.xml', data: museScoreContainer(name) },
           { name, data: xml },
         ]);
-        writeFileSync(join(outRoot, target.replace(/\.musicxml$/, '.mxl')), archive);
+        writeFileSync(join(outRoot, mxl), archive);
+        rows.push([mxl, tune.title, source]);
         files += 1;
       }
     }
   }
-  console.log(`${files} files written, ${notes} notes; ${skipped.length} tune(s) left out.`);
+  writeFileSync(join(outRoot, 'README.md'), libraryReadme(rows, skipped));
+  console.log(
+    `${files} files written to ${outRoot}, ${notes} notes; ${skipped.length} tune(s) left out.`,
+  );
   for (const problem of skipped) console.log(`LEFT OUT: ${problem}`);
+}
+
+function libraryReadme(rows, skipped) {
+  const table = rows
+    .map(([file, title, source]) => `| \`${file}\` | ${title} | ${source} |`)
+    .join('\n');
+  const leftOut =
+    skipped.length === 0
+      ? ''
+      : `\n**Left out** (cannot be written as MusicXML exactly, so the generator does not write it approximately; use the ABC file):\n\n${skipped
+          .map((problem) => `- ${problem.split('\n')[0]}`)
+          .join('\n')}\n`;
+  return `# MusicXML library
+
+Ready-to-import MusicXML files for the **ABC Notation** tab (the tab imports ABC, MusicXML and compressed MusicXML).
+This folder mirrors \`abc-music/\` (next to it): every practicable tune of every ABC file there has a MusicXML file here, with
+the same notes, rhythm, bars, repeats, ties, slurs, tuplets, key, meter, tempo and finger numbers.
+
+- A file \`abc-music/<folder>/<name>.abc\` with **one** tune becomes \`<folder>/<name>.musicxml\`.
+- A file with **several** tunes becomes a folder \`<folder>/<name>/\` with one file per tune, \`NN-<title>.musicxml\`, NN being the
+  tune's place in the ABC file. (A MusicXML file holds one piece. The "Tune N of M" bar of a multi-tune ABC file therefore does
+  not exist for MusicXML: import the tunes one at a time.)
+- \`little-waltz.mxl\` is the same waltz as a **compressed** MusicXML file (a ZIP with \`META-INF/container.xml\`), to try the
+  \`.mxl\` path.
+
+Everything here is public domain or written for the violin-practicing project.
+${leftOut}
+## Files
+
+| File | Title | Same music as |
+| ---- | ----- | ------------- |
+${table}
+
+## How they were made
+
+They are **generated, not typed or exported**, by \`node packages/core/scripts/musicxml-fixtures.mjs library\` in the
+violin-practicing repository, which reads every ABC file with the app's ABC parser and writes each tune as MusicXML. Before a file is
+written, the script reads the MusicXML back with the app's MusicXML parser and compares it with the ABC parse, and leaves the tune
+out if anything differs. This folder is the only copy: the repository does not keep the generated files (its tests generate them
+into a temporary folder).
+
+## What they are not
+
+**None of these files was exported by a real notation editor** (MuseScore, Finale, Sibelius, Dorico, Noteflight). They follow the
+MusicXML 4.0 format as this repository's writer produces it, so they prove the import path works but not that every editor's quirks
+are handled. If you have a real export, try it.
+`;
 }
 
 const [command, ...rest] = process.argv.slice(2);
 if (command === 'library') {
-  writeLibrary();
+  const outFlag = rest.indexOf('--out');
+  const outRoot = resolve(outFlag >= 0 ? rest[outFlag + 1] : ICLOUD_LIBRARY);
+  if (outFlag < 0 && !existsSync(join(outRoot, '..'))) {
+    console.error(
+      `iCloud folder not found: ${join(outRoot, '..')}. Pass --out <dir> to write elsewhere.`,
+    );
+    process.exit(1);
+  }
+  mkdirSync(outRoot, { recursive: true });
+  writeLibrary(outRoot);
 } else if (command === 'write') {
   mkdirSync(fixtureDir, { recursive: true });
   for (const [name, abc] of fixtureSources()) {
@@ -561,7 +644,7 @@ if (command === 'library') {
   process.exit(problems.length > 0 ? 1 : 0);
 } else {
   console.error(
-    'Usage: node scripts/musicxml-fixtures.mjs write | library | check [--files <dir>]',
+    'Usage: node scripts/musicxml-fixtures.mjs write | library [--out <dir>] | check [--files <dir>]',
   );
   process.exit(2);
 }

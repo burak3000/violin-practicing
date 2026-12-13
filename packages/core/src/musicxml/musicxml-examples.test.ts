@@ -1,7 +1,9 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { parseAbc } from '../abc/abc-parser.js';
 import { buildAbcPracticeSequence } from '../abc/abc-practice.js';
 import { layoutScore, primitiveBounds } from '../notation/score-layout.js';
@@ -10,12 +12,16 @@ import { parseSheetMusic } from '../sheet-music/parse-sheet-music.js';
 import { compareVoices } from './test-support/equivalence.js';
 
 /**
- * Every file in `musicxml-music/` (the example library at the repo root) goes through the single
- * entry point `parseSheetMusic`, exactly as the apps do, and must: read with no warnings, equal the
- * parse of its source ABC file in `abc-music/`, be practicable, have a play-along plan, and draw
- * every bar. Paths use `fileURLToPath` (not `URL.pathname`, which breaks on Windows).
+ * The MusicXML library is not kept in the repository (the owner keeps it in iCloud, see the root
+ * CLAUDE.md). This test runs the generator (`scripts/musicxml-fixtures.mjs library --out <temp dir>`)
+ * and then sends every file it wrote through the single entry point `parseSheetMusic`, exactly as the
+ * apps do. Each must: read with no warnings, equal the parse of its source ABC file in `abc-music/`, be
+ * practicable, have a play-along plan, and draw every bar. Paths use `fileURLToPath` (not
+ * `URL.pathname`, which breaks on Windows).
  */
-const EXAMPLES_DIR = fileURLToPath(new URL('../../../../musicxml-music/', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../../scripts/musicxml-fixtures.mjs', import.meta.url));
+const EXAMPLES_DIR = mkdtempSync(join(tmpdir(), 'musicxml-library-'));
+execFileSync(process.execPath, [SCRIPT, 'library', '--out', EXAMPLES_DIR], { stdio: 'pipe' });
 const ABC_DIR = fileURLToPath(new URL('../../../../abc-music/', import.meta.url));
 
 function filesUnder(dir: string, extensions: readonly string[]): string[] {
@@ -30,7 +36,7 @@ function filesUnder(dir: string, extensions: readonly string[]): string[] {
  * tune NN (1-based) of `abc-music/<dir>/<name>.abc` (one MusicXML file per tune of a multi-tune file).
  */
 function sourceAbcFor(file: string): { path: string; tuneIndex: number } | undefined {
-  const relative = file.slice(EXAMPLES_DIR.length).split(/[\\/]/);
+  const relative = file.slice(EXAMPLES_DIR.length + 1).split(/[\\/]/);
   const last = relative.pop()!;
   const direct = join(ABC_DIR, ...relative, `${basename(last, extname(last))}.abc`);
   if (existsSync(direct)) return { path: direct, tuneIndex: 0 };
@@ -42,7 +48,9 @@ function sourceAbcFor(file: string): { path: string; tuneIndex: number } | undef
 
 const examples = filesUnder(EXAMPLES_DIR, ['.musicxml', '.xml', '.mxl']);
 
-describe('the musicxml-music/ example library', () => {
+describe('the generated MusicXML library', () => {
+  afterAll(() => rmSync(EXAMPLES_DIR, { recursive: true, force: true }));
+
   it('has examples, in both plain and compressed form', () => {
     expect(examples.length).toBeGreaterThanOrEqual(5);
     expect(examples.some((f) => f.endsWith('.musicxml'))).toBe(true);

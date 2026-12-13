@@ -103,3 +103,7 @@ Fixed late, with regression tests (phase 5): a title/composer stored only in `<c
   the ABC one and unchanged).
 - Large real-world scores for performance (the biggest tested are a 763-note piece and a synthetic 24,000-note one).
 - A multi-part file practices only its first part (no part picker); playing several staves/voices at once is out of scope.
+
+## Later change
+
+The `musicxml-music/` library is no longer kept in the repository: the generator writes it to the owner's iCloud folder (`keman/musicxml-music/`), and the tests generate it into a temporary folder. See `CLAUDE.md`.
