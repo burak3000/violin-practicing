@@ -1,40 +1,31 @@
 /**
  * The real `AbcFilePicker` for the mobile ABC Notation mode: shows the
  * system document picker (Files app on iOS, the system picker on Android) and
- * reads the chosen file as text, using `expo-file-system`'s own picker
- * (`File.pickFileAsync`) so no separate document-picker module is needed.
+ * reads the chosen file as **bytes**, using `expo-file-system`'s own picker
+ * (`File.pickFileAsync`) and `File.arrayBuffer()` -- both already used before
+ * MusicXML support, so no new native module and no dev-client rebuild. Bytes
+ * (not text) because a compressed `.mxl` is a ZIP archive; `packages/core`'s
+ * `parseSheetMusic` decides what the file is and decodes text itself.
  *
  * Kept out of `abc-practice-controller.ts` so that module stays free of any
- * native-module import and unit-testable under Vitest.
+ * native-module import and unit-testable under Vitest; the size guard and the
+ * error messages are in `sheet-music-file.ts` for the same reason.
  *
  * Not restricted by MIME type: `.abc` has no registered type on iOS, and
  * Android file providers label it inconsistently (`text/plain`,
- * `text/vnd.abc`, `application/octet-stream`), so filtering would hide the
- * very files the user is looking for. `parseAbc` is what decides whether a
- * file is really ABC, and it says so clearly if it isn't.
+ * `text/vnd.abc`, `application/octet-stream`); `.musicxml` and `.mxl` have no
+ * reliable types either (`.mxl` is often `application/octet-stream` or
+ * `application/zip`). Filtering would hide the very files the user is looking
+ * for. `parseSheetMusic` is what decides whether a file really is sheet music,
+ * and it says so clearly if it isn't.
  */
 
 import { File } from 'expo-file-system';
-import { MAX_ABC_TEXT_LENGTH } from '@violin/core';
 import type { AbcFilePicker } from './abc-practice-controller';
-
-/** UTF-8 is at most 4 bytes per character, so anything bigger can't be within `parseAbc`'s size cap. */
-const MAX_ABC_FILE_BYTES = MAX_ABC_TEXT_LENGTH * 4;
+import { readPickedFileBytes } from './sheet-music-file';
 
 export const pickAbcFile: AbcFilePicker = async () => {
   const picked = await File.pickFileAsync();
   if (picked.canceled) return undefined;
-
-  const file = picked.result;
-  if (file.size > MAX_ABC_FILE_BYTES) {
-    throw new Error(`"${file.name}" is too large to be an ABC file.`);
-  }
-  try {
-    return { name: file.name, text: await file.text() };
-  } catch (err) {
-    throw new Error(
-      `Could not read "${file.name}": ${err instanceof Error ? err.message : String(err)}`,
-      { cause: err },
-    );
-  }
+  return readPickedFileBytes(picked.result);
 };

@@ -1,0 +1,14 @@
+X:1
+T:Flats, compound time and changes
+M:6/8
+L:1/8
+Q:3/8=60
+K:F
+% pickup, repeat signs, a double bar, a meter and a key change
+c | |: f2 g a2 f | B3 c2 d :| e2 c _B2 A | G3- G2 z ||
+M:3/4
+K:G
+G2 A B2 c | d2 e g2 f | e4 d2 :|
+M:2/2
+K:Bb
+B,4 D4 | F4 _E2 D2 | B,8 |]

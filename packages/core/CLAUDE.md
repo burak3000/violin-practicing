@@ -892,6 +892,171 @@ notes depends on them):
   the drawn curve, window clipping, view box, SVG part, no change to the rest of the drawing; the clearance test
   fails if the clearance is disabled). Looked at by eye by rendering windows of `abc-music/haydn-gypsy-rondo.abc`.
 
+## MusicXML (`musicxml/`) -- a second producer of `AbcParseResult` (phase 1 of `PLAN-musicxml-support.md`)
+
+`parseMusicXml(text): AbcParseResult` reads `score-partwise` (and `score-timewise`, regrouped into partwise first) and
+returns exactly the types `parseAbc` returns, so `buildAbcPracticeSequence`, the play-along, the score layout and both
+apps work on a MusicXML piece with no change. It is **not** a copy of the ABC parser: it only shares the score contract
+(`abc/abc-score.ts`) and two tiny helpers that were exported from `abc/abc-parser.ts` for it (`offsetsForFifths`,
+`mergeBarStyles`; no behavior change). Phase 1 is the text parser; phase 2 (below) adds `.mxl` and the single entry
+point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file gives zero tunes plus a warning.
+
+- **`xml-reader.ts`** -- a small strict XML reader (no DOM; React Native has none). Elements, attributes, text, CDATA,
+  predefined entities and numeric character references; comments, PIs and the DOCTYPE are skipped, namespaces ignored.
+  **Safety:** a DOCTYPE is never interpreted and nothing is fetched; DTD-declared entities are not expanded (an unknown
+  `&x;` stays literal), so entity expansion cannot amplify; limits on size (`MAX_XML_TEXT_LENGTH`, 16M chars), depth
+  (`MAX_XML_DEPTH`, 64; the reader uses an explicit stack, no recursion), element count (1M) and attributes per element
+  (256). Errors come back as `{ ok: false, error }` with a line and column.
+- **One file = one piece** (`tunes.length === 1`); each `<part>` is a voice (`id` = part id, `name` = `<part-name>`);
+  the first voice that has notes is practiced. A part with no tempo gets the first part's tempo.
+- **Which line of a part.** The app is monophonic: the lowest-numbered _staff_ with notes, and on it the first _voice_
+  (in file order) with notes. Everything else is ignored, with a warning. `<chord/>` groups keep their top note (its
+  finger and tie), with a warning counting them.
+- **Time** in whole notes = `<duration>` / (4 x `<divisions>`), using the divisions in force when the note is read (they
+  may change anywhere). The cursor follows `<backup>`/`<forward>`; a measure's length is how far the cursor got, so a
+  short first measure is a pickup by the ABC rule (first bar shorter than the meter; `implicit="yes"` is not needed and
+  not trusted). Time the practiced voice does not fill (a `<forward>`, a measure it skips) becomes an _invisible rest_, so
+  its time stays continuous, with a warning. Notes that overlap an earlier note of the voice are skipped (warning).
+- **Pitch.** step + alter + octave -> MIDI and a `NoteSpelling` that keeps the written spelling (B-flat is not A-sharp;
+  `Cb4` = 59, `B#3` = 60). Quarter tones are rounded to a semitone (warning); an unreadable pitch is silence (warning).
+- **Transposing parts** (`<transpose>`): notes are converted to _sounding_ pitch. The letter moves by the diatonic
+  interval and the accidental absorbs the chromatic one, so a B-flat clarinet's written F sounds E-flat, not D-sharp;
+  `<octave-change>` is applied; a missing `<diatonic>` is derived from the chromatic interval. The key signature moves
+  by the matching number of fifths (smallest solution of 7f = chromatic mod 12 and 4f = diatonic mod 7) and `tune.key`
+  names the sounding key. A warning says the part was converted. A transposition that starts mid-piece re-emits the key.
+- **Written value (`notated`)** is `<type>` + dots when that agrees with the sounding duration and the tuplet ratio,
+  else it is worked out from the duration. **Rests** keep their place (not in `notes`); `<rest measure="yes"/>` fills
+  the bar; `print-object="no"` rests are invisible. **Grace notes are skipped** (they take no time; warning with a count);
+  **cue and unpitched notes** become invisible rests (warning).
+- **Ties** (`<tie>`, or `<tied>` for a file with no `<tie>`) merge same-pitch notes (by sounding pitch, so G#4 -> Ab4
+  merges) into one practice note whose duration is the sum, across bar lines too, like ABC. A tie between different
+  pitches keeps both notes (warning).
+- **Tuplets** come from `<time-modification>`, grouped by `<tuplet start/stop>` when present, else by runs of equal
+  ratio (an unmarked group closes after `actual` members, on a ratio change, on a note without modification, or at the
+  end of the measure). Nested tuplets are one level (the outermost). Rests are members. Tied notes follow ABC's rule
+  (one written value only while every part is in the same group).
+- **Beams / slurs / fingers.** A note is beamed-to-previous when its beam 1 is `continue`/`end`; a file with no `<beam>`
+  elements is unbeamed (flags are drawn; no automatic beaming). Slurs by `number`, between practice notes; an unclosed or
+  one-note slur is dropped. Fingers: `<technical><fingering>` with a single digit 0-4, else none.
+- **Bars.** One bar per non-empty measure. Right barline: `repeat backward` -> `repeat-end`; `light-heavy` -> `final`;
+  `light-light`/`heavy-heavy`/`heavy-light` -> `double`; anything else `single`. A left `repeat forward` makes the line
+  before the measure `repeat-start` (merged with a `repeat-end` into `repeat-both`; on the first measure it is a leading
+  bar line, `after: -1`). A last measure with no `<barline>` gets no closing bar element (like ABC text with no final
+  `|`). **Repeats are drawn, not expanded; `<ending>` (voltas) are ignored** (ABC data has no volta either);
+  mid-measure bar lines are ignored (warning).
+- **Key / meter / tempo.** Key from `<fifths>` (`<mode>` only for the display text) or `<key-step>`/`<key-alter>` (a
+  non-standard signature, `fifths: undefined`); keys for another `number`ed staff are ignored. Meter from
+  `<beats>`/`<beat-type>` (`3+2` sums; equal beat types of a composite sum; the C / cut symbol only on 4/4 / 2/2).
+  Tempo from `<metronome>` (beat unit, dots, per-minute; a range like `120-132` is not a number) else `<sound tempo>`
+  (quarter notes per minute); a `<words>` label in the same direction becomes `text`. Unchanged key/meter/tempo are not
+  repeated; a change written at the very end of a measure moves to the start of the next.
+- **Not handled** (never silently wrong): grace notes, ornaments, lyrics, dynamics, playing several staves/voices at
+  once, expanded repeats, voltas, `senza-misura`, automatic beaming. A missing `<divisions>` assumes 1 (warning).
+- **Tests.** `xml-reader.test.ts` (reader: structure, entities, malformed input, limits), `musicxml-parser.test.ts`
+  (hand-written MusicXML whose expected values are worked out from the spec: pitch/alter/spelling, divisions changes,
+  chords, ties, backup/forward, tuplets, pickups, repeats and endings, rests and measure rests, grace/cue notes,
+  transposing parts, key/meter/tempo, beams, slurs, fingers, parts, timewise, bad input, DTD entities), and
+  `musicxml-equivalence.test.ts`: (1) nine fixture pairs `test-fixtures/<name>.abc` + `.musicxml` (scale, arpeggio,
+  Frere Jacques, three inline pieces with rests/ties/triplets/pickup/flats/compound time/repeats/key and meter changes,
+  the Haydn Gypsy Rondo, two Monti sections) must read as the same notes, spellings, fingers, score elements, slurs,
+  bars, play-along plan and layout shape from either format (`test-support/equivalence.ts`); (2) `hand-written-minuet.musicxml`,
+  typed by hand, with every expected number worked out by hand. Fixtures come from
+  `scripts/musicxml-fixtures.mjs write` (written from the ABC parser's output, so _not_ by itself a judge: the hand-written
+  tests are); `node scripts/musicxml-fixtures.mjs check` runs the same comparison over every tune in `abc-music/`
+  (86 tunes, 4,901 notes at the time of writing; the one it cannot write is a tie between a triplet and a plain note,
+  which has no single written value).
+- **Real-world idioms (phase 5).** `musicxml-idioms.test.ts` (120 tests) imitates what MuseScore 4, Finale, Sibelius,
+  Dorico and Noteflight write around the notes (from knowledge of their output, not copies of real exports): `<defaults>`,
+  `<credit>`, `<encoding>`, `<print>`/`<system-layout>`, `<part-group>` with several `<score-instrument>`/`<midi-instrument>`,
+  `<direction>` with words/dynamics/wedge/rehearsal/segno/coda and `<sound dacapo|segno|coda|fine>`, `<harmony>`,
+  `<figured-bass>` (which has its own `<duration>`; it is not a note), `<lyric>`, articulations/ornaments/fermatas/arpeggios,
+  a piano-like two-staff part with clef changes, Dorico's `single-number`/`dotted-note` time symbols and 768 divisions,
+  `<key><cancel>` and `<key-step>`/`<key-accidental>` signatures, odd measure numbers ("X1", "0", "", "12a") and
+  `implicit="yes"` measures mid-piece, `<tie>` without `<tied>` and the reverse, grace notes with `<duration>0</duration>`,
+  `<tuplet bracket="no">` with `<normal-type>`, multi-measure rests, `<bookmark>`/`<link>`/`<grouping>`, CRLF files; plus a
+  structural fuzz (every element type of the minuet fixture removed, emptied, or filled with `x`, `-1`, `99999999999` or
+  `1e400`: never an internal failure). **Two real gaps were found and fixed with regression tests:** (1) a title or composer
+  that exists only as a `<credit>` (`<credit-type>title|composer</credit-type>`, how Finale and Sibelius store it) was
+  lost: it is now the fallback after `<work-title>`/`<movement-title>` and `<creator type="composer">`; (2) a decimal
+  `<divisions>` ("2.0") was rejected and replaced by 1, making every duration wrong: it is now read as a number.
+  **Decided not to support:** playing several staves/voices at once; `<harmony>` chord symbols and lyrics (read and
+  ignored); dynamics and ornaments (ignored, not played); `<print-object="no">` on a _pitched_ note does not hide it (a
+  hidden note still sounds, so it is practiced); automatic beaming for files with no `<beam>`; microtones (rounded);
+  nested tuplets beyond one level; `<senza-misura>`; `<divisions>` changes are supported, but a `<time>` for one staff only
+  applies when its `number` matches the practiced staff.
+- **Library (not in the repo).** One MusicXML file per practicable tune of every ABC file in `abc-music/` (86 `.musicxml`
+  plus `little-waltz.mxl`; a multi-tune ABC file becomes a folder of `NN-<title>.musicxml`, since a MusicXML file holds one
+  piece) lives only in the owner's iCloud folder `keman/musicxml-music/`, not in the repository. It is **generated** by
+  `node packages/core/scripts/musicxml-fixtures.mjs library [--out <dir>]` (default output: the iCloud folder; each tune read
+  back and compared before writing; a tune that cannot be written exactly is left out, which is only `monti-czardas.abc` #1;
+  the script also writes the library's README.md), never typed and never exported by a real editor.
+  `musicxml-examples.test.ts` runs that generator into a temporary folder and reads every file there through
+  `parseSheetMusic`, checking: no warnings, equal to the source ABC tune (`compareVoices`), practicable, a play-along plan,
+  every bar drawn inside the view box at two widths, and that no practicable ABC tune lacks its file.
+- **Known differences from ABC.** MusicXML rests carry no beam flag (ABC sets it for a note written right after a rest;
+  the layout breaks beams at rests anyway); a note's `unitNoteLength` is ABC's default for the meter (MusicXML has no
+  unit length); the tune has no `referenceNumber`; part ids ('P1') replace ABC's voice ids.
+- **Not verified:** MusicXML exported by real editors (MuseScore, Finale, Sibelius, Dorico); nothing here has been run on
+  a device or in the apps (later phases).
+
+### `.mxl` and `parseSheetMusic` (phase 2 of `PLAN-musicxml-support.md`)
+
+`parseSheetMusic({ name, bytes }): AbcParseResult` (`sheet-music/parse-sheet-music.ts`) is the one function an app calls
+for any imported file; it replaces `parseAbc(text)` at the import site. Also exported: `detectSheetMusicFormat`,
+`MAX_SHEET_MUSIC_BYTES`. Never throws; failures are results with no tunes and warnings, and **every failure's warnings end
+with what the file was read as** ("The file was read as compressed MusicXML (.mxl) (judged from a ZIP archive
+signature)"). A _successful_ read adds nothing of its own: an ABC file's result is exactly `parseAbc(text)`.
+
+- **Detection is by content, the name only breaks ties.** ZIP signature (`PK\x03\x04`, or `PK\x05\x06` for an empty
+  archive) -> `.mxl`; after a BOM and white space a `<` -> MusicXML (UTF-16 recognised, with or without BOM); NUL bytes in
+  the first 4 KB -> binary data, refused; otherwise text -> ABC. The extension matters only for text that is neither XML
+  nor ZIP: a `.mxl` / `.xml` / `.musicxml` name then gets "has the .mxl extension but is not a ZIP archive" / "has an XML
+  extension but does not contain XML" instead of an ABC "no tune found". So a `.txt` holding MusicXML, an `.abc` holding
+  a ZIP, or a `.mxl` holding plain XML all work.
+- **Text.** UTF-8 and UTF-16 (BOM, or `<` first) are decoded by `musicxml/xml-text.ts` (own decoder: React Native's
+  engine may lack `TextDecoder`; bad UTF-8 becomes U+FFFD). An XML file whose declaration names any other encoding
+  (ISO-8859-1, windows-1252, ...) is refused with the encoding named; UTF-8/ASCII/UTF-16 declarations are accepted and a
+  declaration that disagrees with the bytes is tolerated (the bytes win). ABC is decoded the same way and never refused.
+- **Limits.** Raw file `MAX_SHEET_MUSIC_BYTES` (40 MB) is checked before decoding. `.mxl`: archive 40 MB, 1,000 entries,
+  score 48 MB inflated, container.xml 1 MB; only `container.xml` and the chosen score are ever inflated.
+- **`mxl-reader.ts`** picks the score from `META-INF/container.xml`: the first `<rootfile>` whose `media-type` mentions
+  XML (or, with no media type, whose path ends `.xml`/`.musicxml`), which skips the PDF/PNG rootfiles MuseScore lists.
+  A named file that is not in the archive is an error (no guessing). With no container, an unreadable one, or one naming
+  nothing usable, the first `.xml`/`.musicxml` entry outside `META-INF/` is used and a note says so (it is passed on as
+  a file-level warning next to a good read). Entry names are compared as strings (`\` read as `/`, leading `./` removed,
+  case-insensitive); nothing touches a file system, so there is no path to traverse.
+- **`zip-reader.ts`**: central directory (the end record is searched from the back, comment allowed), stored and DEFLATE
+  entries. Refused with their own messages: encrypted entries, other compression methods (named), ZIP64, multi-part
+  archives, a missing end record ("damaged or not fully copied"), a directory or entry that points outside the file
+  (truncation), too many entries. **Every extracted entry's CRC-32 is verified**, and its inflated size must equal the
+  size the directory declares.
+- **Zip-bomb defence: the cap is enforced _while inflating_.** `inflate.ts` never grows its output past the cap and
+  throws the moment a block would write one byte more; the cap is the smaller of the limit and the entry's _declared_
+  size, so an entry that expands past what it declares (the classic forged-header bomb: a 200 KB archive that holds 200
+  MB) stops at the declared size, and one that honestly declares more than the limit is refused before any inflating.
+  The output buffer starts small and doubles; a forged size hint cannot make it allocate up front.
+- **Why no `fflate` (the plan allowed either).** A DEFLATE decoder is ~250 lines (`inflate.ts`, after zlib's `puff.c`),
+  pure TypeScript with no platform imports, so there is no new dependency to bundle under Metro, Vite and Vitest, no
+  `pnpm-workspace.yaml` or lockfile change, and the while-inflating output cap is built in rather than bolted onto a
+  streaming API. It is verified against Node's zlib (random, repetitive, text, stored, fixed-Huffman, Huffman-only, RLE,
+  small-window data; 6 MB in well under the 8 s test bound) and against 1,300 mutated or random streams (only
+  `InflateError`, never past the cap). Speed is that of a bit-at-a-time decoder, a few MB/s: fine for MusicXML (a typical
+  `.mxl` inflates in milliseconds). If profiling ever says otherwise, swapping in `fflate` touches only `inflate.ts`.
+- **Tests.** `inflate.test.ts` (75), `mxl-reader.test.ts` (zip-reader and container rules, damaged/hostile archives:
+  every truncation of a real archive, random byte corruption, bomb, encrypted, method 12/9, wrong CRC, lying sizes,
+  ZIP64, too many entries, missing container / missing target), `xml-text.test.ts`, `sheet-music/parse-sheet-music.test.ts`
+  (detection, wrong extension in both directions, empty, binary garbage, PNG/PDF, UTF-16 LE/BE with and without BOM,
+  declared encodings, ABC equals `parseAbc`, oversize, odd inputs never throw). Fixtures: `test-fixtures/minuet.mxl`
+  (`scripts/musicxml-mxl-fixtures.mjs`: MuseScore layout, container listing the score then a PDF rootfile, plus fake
+  PDF/PNG entries) and `minuet-info-zip.mxl` (written by Info-ZIP `zip -X -9`, a writer that is not this repo's or
+  Node's: `zip -X -9 minuet-info-zip.mxl META-INF/container.xml score.xml score.pdf`); both also pass `unzip -t` and
+  Python's `zipfile`. The test helper `test-support/zip-builder.ts` (Node zlib) writes healthy and deliberately flawed
+  archives.
+- **Not verified:** `.mxl` files from real editors (MuseScore, Finale, Sibelius, Dorico, Noteflight) -- the layout was
+  built from knowledge of MuseScore's output, not from a real export; Metro/Vite bundling of the new files (they use no
+  Node APIs -- `node:zlib` and `TextEncoder` appear only in test files and the fixture script -- but no bundler was run
+  in this phase; the apps do not import them yet).
+
 ## Persistence (`persistence/ports.ts`, `persistence/in-memory.ts`)
 
 Confirmed v1 decision (plan's "Confirmed architectural decisions" #2): **no
@@ -936,7 +1101,7 @@ in-session features (e.g. a running streak) work correctly.
 
 From the repo root:
 
-- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **29 test files, 895 tests**, all passing.
+- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **40 test files, 1,369 tests**, all passing.
 - `pnpm --filter @violin/core test:watch` — Vitest watch mode.
 - `pnpm --filter @violin/core typecheck` — `tsc --noEmit`.
 - `pnpm test` / `pnpm typecheck` / `pnpm lint` from the repo root also cover this package (via `pnpm -r --if-present`) alongside every other workspace package.

@@ -73,6 +73,19 @@ export type {
 // ABC notation (sheet-music practice): parser + conversion to a practice sequence
 export { MAX_ABC_TEXT_LENGTH, parseAbc } from './abc/abc-parser.js';
 export type { AbcParseResult, AbcTune, AbcVoice } from './abc/abc-parser.js';
+// MusicXML (score-partwise / score-timewise): a second producer of the same AbcParseResult
+export { MAX_MUSICXML_TEXT_LENGTH, parseMusicXml } from './musicxml/musicxml-parser.js';
+// Any sheet-music file (ABC, MusicXML, compressed .mxl) -> the same AbcParseResult; format detected from content
+export {
+  MAX_SHEET_MUSIC_BYTES,
+  detectSheetMusicFormat,
+  parseSheetMusic,
+} from './sheet-music/parse-sheet-music.js';
+export type {
+  SheetMusicDetection,
+  SheetMusicFormat,
+  SheetMusicInput,
+} from './sheet-music/parse-sheet-music.js';
 // Rhythm/notation data the parser reads: durations, bars, key/meter/tempo (see ./abc/abc-score.ts)
 export {
   DEFAULT_METER,

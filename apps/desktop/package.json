@@ -10,7 +10,9 @@
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worklet.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worklet.json",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [],
   "author": {
@@ -33,7 +35,8 @@
     "@types/node": "^25.9.0",
     "electron": "44.2.0",
     "typescript": "~6.0.3",
-    "vite": "^5.4.21"
+    "vite": "^5.4.21",
+    "vitest": "^3.2.7"
   },
   "dependencies": {
     "@violin/core": "workspace:*",

@@ -1,0 +1,43 @@
+X:1
+T:Gypsy Rondo
+C:Joseph Haydn
+Z:violin part transcribed from the Sibelius-engraved score (violin + piano), read from the notehead positions in the PDF and checked against the scan
+M:2/4
+L:1/16
+Q:1/4=96
+N:The score prints no tempo; 96 is a practice tempo (the same one used in exercise-1-positions.abc).
+N:Written out in full as played: the repeats and first/second endings of the theme, C, D and the minor section are unrolled, so the notes run in performance order (bars 1-96 of the printed score become 125 bars here).
+N:The last four bars are chords (double, triple and quadruple stops); the app practices the top note of each.
+N:Slurs (legato) and ties are transcribed. Dynamics, bowings and staccato dots are not. The slashed grace note in printed bar 31 is written as a grace note (its own small slur is left out).
+K:G
+% Theme (printed bars 1-10): pickup, then bars 2-9 with the first ending; repeated with the second ending (bar 10).
+(Bc) | dBcA BGAF | (G2B2) D2 (cd) | ecdB cABG | (F2A2) D2 (EF) | GDEF GEF^G | AEF^G AGAB | cBcd ecAF | GDGB G2 (Bc) |
+dBcA BGAF | (G2B2) D2 (cd) | ecdB cABG | (F2A2) D2 (EF) | GDEF GEF^G | AEF^G AGAB | cBcd ecAF | GDGB G2 (cB) |
+% A (printed bars 11-20)
+AGcB AGBA | GFBA GFd^c | BAGF ED^CE | DCED FEGF | AFDA BGDB | AFGE FDGE |
+AFDA BGDB | AFGE FDGE | AFDA BGDB | cDEF GABc |
+% B (printed bars 21-28; bar 21 is the first bar of the refrain)
+dBcA BGAF | (G2B2) D2 (cd) | ecdB cABG | (F2A2) D2 (EF) | GDEF GEF^G | AEF^G AGAB | cBcd ecAF | GDGB G2 d2 |
+% C (printed bars 29-36, played twice)
+g6 (ba) | (ag)(gf) (fe)(ed) | d4 {/d}(cBcd) | B4 z2 d2 | g6 (ba) | (ag)(gf) (fe)(ed) | defg a2f2 | (gf)g2 z2 d2 |
+g6 (ba) | (ag)(gf) (fe)(ed) | d4 {/d}(cBcd) | B4 z2 d2 | g6 (ba) | (ag)(gf) (fe)(ed) | defg a2f2 | (gf)g2 z2 d2 |
+% D (printed bars 37-44, played twice: first ending is bar 44, second ending is bar 45)
+G,2B2 z2 d2 | D2(cB c2) z2 | defg agfa | (gb)gf gfg2 | G,2B2 z2 d2 | D2(cB c2) z2 | defg agfa | (g3b) g2 z2 |
+G,2B2 z2 d2 | D2(cB c2) z2 | defg agfa | (gb)gf gfg2 | G,2B2 z2 d2 | D2(cB c2) z2 | defg agfa | (g3b) g2 D2 |
+% E "Minore" in G minor (printed bars 46-53, repeated: first ending is bar 53, second ending is bar 54)
+[K:Gm] (G3A) BAB2 | (c3d) ede2 | ^f2f2- fd=ef | (ga)ba g2 D2 |
+(G3A) BAB2 | (c3d) ede2 | ^f2f2- fd=ef | (ga)ba g2 D2 |
+(G3A) BAB2 | (c3d) ede2 | ^f2f2- fd=ef | (ga)ba g2 D2 |
+(G3A) BAB2 | (c3d) ede2 | ^f2f2- fd=ef | g D=E^F GA=Bc |
+% F-J, back in G major (printed bars 55-96)
+[K:G] dBcA BGAF | (G2B2) D2 (cd) | ecdB cABG | (F2A2) D2 (EF) | GDEF GEF^G | AEF^G AGAB |
+cBcd ecAF | GDGB G2 (cB) | AGcB AGBA | GFBA GFd^c | BAGF ED^CE |
+% G (printed bars 66-76)
+DCED FEGF | AFDA BGDB | AFGE FDGE | AFDA BGDB | AFGE FDGE |
+AFDA BGDB | cDEF GABc | dBcA BGAF | (G2B2) D2 (cd) | ecdB cABG | (F2A2) D2 (EF) |
+% H-I (printed bars 77-87)
+GDEF GEF^G | AEF^G AGAB | cBcd ecAF | GBAc Bdce | GBAc Bdce |
+dgba gfed | cBAG FDEF | GBAc Bdce | GBAc Bdce | dgba gfed |
+% J and the ending (printed bars 87-96; the last four bars are chords)
+cBAG FDEF | G2 z2 c2-c2 | B2 z2 F2-F2 | G2 z2 c2-c2 |
+B2 z2 f2-f2 | g4 z2 a2 | b4 [Af]4 | [Bg]4 z4 | [DAd]4 z4 | [G,DBg]4 z4 |]
