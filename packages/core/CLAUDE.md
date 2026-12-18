@@ -651,7 +651,7 @@ repeat-start repeat-end repeat-both`); consecutive ones merge; leading and doubl
 against `abcjs` (scratch directory, not a dependency): ~12,000 random tunes
 mixing every feature above across 11 meters, three unit lengths and several
 keys produced identical (pitch, start, duration) for every note, and all 25 example
-files in `abc-music/` match too (the script compares each file's first tune; the six tunes of
+files then in `abc-music/` matched too (the script compares each file's first tune; the six tunes of
 `monti-czardas.abc` were split into one file each and match once their `|:`/`:|` signs are turned into
 plain bar lines, because abcjs's MIDI expands repeats and this parser plays them once). The _intentional_
 differences from abcjs: a rest
@@ -822,7 +822,7 @@ src/notation/staff-glyphs.ts [--opentype <opentype.js module>]` (the font, its
   view-box height is fixed so there is empty space above and below the staff
   (it grows only for extreme notes).
 - **Tests**: layout 181, accidentals 31, SVG 15, glyphs 9, including a test that
-  lays out every tune of every file in `abc-music/` at every bar (not only the first tune: `monti-czardas.abc` holds six). Verified by eye in a browser
+  lays out a few crowded tunes, written inside the test, at every bar (the example `.abc` files are not in the repository). Verified by eye in a browser
   across all 15 key signatures, the time signatures, every note value and rest,
   beam shapes, tuplets, ties, ledger lines, bar lines and real tunes.
 
@@ -890,7 +890,7 @@ notes depends on them):
   sloped (as in printed music, but it looks harsher); slurs do not avoid accidentals, dots or ties.
 - **Tests.** `abc-rhythm.test.ts` ("slurs", 10) and `notation/score-slurs.test.ts` (13: side, clearance by sampling
   the drawn curve, window clipping, view box, SVG part, no change to the rest of the drawing; the clearance test
-  fails if the clearance is disabled). Looked at by eye by rendering windows of `abc-music/haydn-gypsy-rondo.abc`.
+  fails if the clearance is disabled). Looked at by eye by rendering windows of `haydn-gypsy-rondo.abc`.
 
 ## MusicXML (`musicxml/`) -- a second producer of `AbcParseResult` (phase 1 of `PLAN-musicxml-support.md`)
 
@@ -962,7 +962,7 @@ point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file
   bars, play-along plan and layout shape from either format (`test-support/equivalence.ts`); (2) `hand-written-minuet.musicxml`,
   typed by hand, with every expected number worked out by hand. Fixtures come from
   `scripts/musicxml-fixtures.mjs write` (written from the ABC parser's output, so _not_ by itself a judge: the hand-written
-  tests are); `node scripts/musicxml-fixtures.mjs check` runs the same comparison over every tune in `abc-music/`
+  tests are); `node scripts/musicxml-fixtures.mjs check [--files <dir>]` runs the same comparison over every tune in the owner's iCloud `keman/abc-music` (or `<dir>`)
   (86 tunes, 4,901 notes at the time of writing; the one it cannot write is a tie between a triplet and a plain note,
   which has no single written value).
 - **Real-world idioms (phase 5).** `musicxml-idioms.test.ts` (120 tests) imitates what MuseScore 4, Finale, Sibelius,
@@ -984,13 +984,13 @@ point `parseSheetMusic`; the apps come in later phases. Never throws: a bad file
   hidden note still sounds, so it is practiced); automatic beaming for files with no `<beam>`; microtones (rounded);
   nested tuplets beyond one level; `<senza-misura>`; `<divisions>` changes are supported, but a `<time>` for one staff only
   applies when its `number` matches the practiced staff.
-- **Library (not in the repo).** One MusicXML file per practicable tune of every ABC file in `abc-music/` (86 `.musicxml`
+- **Library (not in the repo).** One MusicXML file per practicable tune of every ABC file in the iCloud `keman/abc-music` folder (86 `.musicxml`
   plus `little-waltz.mxl`; a multi-tune ABC file becomes a folder of `NN-<title>.musicxml`, since a MusicXML file holds one
   piece) lives only in the owner's iCloud folder `keman/musicxml-music/`, not in the repository. It is **generated** by
-  `node packages/core/scripts/musicxml-fixtures.mjs library [--out <dir>]` (default output: the iCloud folder; each tune read
+  `node packages/core/scripts/musicxml-fixtures.mjs library [--abc <dir>] [--out <dir>]` (default: reads `keman/abc-music` and writes `keman/musicxml-music` in iCloud Drive, found on Windows and macOS, and exits with a message rather than fall back to the repo; each tune read
   back and compared before writing; a tune that cannot be written exactly is left out, which is only `monti-czardas.abc` #1;
   the script also writes the library's README.md), never typed and never exported by a real editor.
-  `musicxml-examples.test.ts` runs that generator into a temporary folder and reads every file there through
+  `musicxml-examples.test.ts` builds a small ABC folder of its own (the checked-in fixture tunes, one multi-tune file, a subfolder, a short waltz for the `.mxl`; it never reads iCloud), runs that generator over it into a temporary folder and reads every file there through
   `parseSheetMusic`, checking: no warnings, equal to the source ABC tune (`compareVoices`), practicable, a play-along plan,
   every bar drawn inside the view box at two widths, and that no practicable ABC tune lacks its file.
 - **Known differences from ABC.** MusicXML rests carry no beam flag (ABC sets it for a note written right after a rest;
@@ -1101,7 +1101,7 @@ in-session features (e.g. a running streak) work correctly.
 
 From the repo root:
 
-- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **40 test files, 1,369 tests**, all passing.
+- `pnpm --filter @violin/core test` — run the full Vitest suite once (`vitest run`). Currently **40 test files, 1,388 tests**, all passing on macOS. On a Windows checkout with `core.autocrlf=true` two `.mxl` tests in `mxl-reader.test.ts` fail (they compare the text inside `minuet.mxl`, which has LF endings, with `hand-written-minuet.musicxml` as checked out with CRLF); this is a line-ending problem in the test, not in the reader.
 - `pnpm --filter @violin/core test:watch` — Vitest watch mode.
 - `pnpm --filter @violin/core typecheck` — `tsc --noEmit`.
 - `pnpm test` / `pnpm typecheck` / `pnpm lint` from the repo root also cover this package (via `pnpm -r --if-present`) alongside every other workspace package.

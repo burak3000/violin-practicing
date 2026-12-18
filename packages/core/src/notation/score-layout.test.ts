@@ -1855,42 +1855,57 @@ K:C
     }
   });
 
-  it('draws every bar of every example piece without leaving the view box', async () => {
-    const { readdirSync, readFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const { fileURLToPath } = await import('node:url');
-    const dir = fileURLToPath(new URL('../../../../abc-music/', import.meta.url));
-    let checked = 0;
-    for (const entry of readdirSync(dir, { recursive: true }) as string[]) {
-      if (!entry.endsWith('.abc')) continue;
-      // Every tune of the file, not only the first: monti-czardas.abc holds six.
-      for (const parsed of parseAbc(readFileSync(join(dir, entry), 'utf8')).tunes) {
-        const result = buildAbcPracticeSequence(parsed, {});
-        if (result.status !== 'ok') continue;
-        checked += 1;
-        for (let firstBar = 0; firstBar < result.piece.barCount; firstBar += 1) {
-          for (const widthSpaces of [30, 55]) {
-            const l = layoutScore(result.piece, { firstBar, widthSpaces });
-            expectInsideViewBox(l);
-            // Nothing collides horizontally: each head (and its accidental) starts after the previous head ends.
-            const heads = glyphs(l, 'head');
-            const signs = glyphs(l, 'accidental');
-            heads.forEach((head, i) => {
-              if (i === 0) return;
-              const previous = heads[i - 1]!;
-              expect(head.x).toBeGreaterThanOrEqual(
+  // Dense, awkward tunes: the notes most likely to leave the view box or run into each other.
+  const CROWDED = `X:1
+T:Chromatic sixteenths
+M:4/4
+L:1/16
+K:C
+G,^G,A,^A, B,C^CD ^DEF^F G^GA^A | Bc^cd ^def^f g^ga^a bc'^c'd' | d'_d'c'b _ba_ag _gfe_e d_dc=B | _BA_AG _GFE_E D_DCB, _B,A,_A,G, |]
+
+X:2
+T:Wide leaps, slurs and a key change
+M:3/4
+L:1/8
+K:A
+G,e' A,d' G,f' | (A,B, C)(D e'd') | G,2 e'2 G,2 | [K:Eb] _A,g B,c' D=e |]
+
+X:3
+T:Pickup, tuplets, ties, rests and a meter change
+M:4/4
+L:1/8
+K:Bb
+D2 | (3GAB (3cde f3/2g/ a>b | c'4- c'2 z2 | (3z^fg =f_e- e4 | d/c/B/A/ G/^F/G/A/ z4 | [M:6/8] B2c d>ef | g3- g z z |]
+`;
+
+  it('draws every bar of crowded tunes without leaving the view box or colliding', () => {
+    const tunes = parseAbc(CROWDED).tunes;
+    expect(tunes).toHaveLength(3);
+    for (const parsed of tunes) {
+      expect(parsed.warnings).toEqual([]);
+      const result = buildAbcPracticeSequence(parsed, {});
+      if (result.status !== 'ok') throw new Error(`fixture not practicable: ${result.status}`);
+      for (let firstBar = 0; firstBar < result.piece.barCount; firstBar += 1) {
+        for (const widthSpaces of [30, 55]) {
+          const l = layoutScore(result.piece, { firstBar, widthSpaces });
+          expectInsideViewBox(l);
+          // Nothing collides horizontally: each head (and its accidental) starts after the previous head ends.
+          const heads = glyphs(l, 'head');
+          const signs = glyphs(l, 'accidental');
+          heads.forEach((head, i) => {
+            if (i === 0) return;
+            const previous = heads[i - 1]!;
+            expect(head.x).toBeGreaterThanOrEqual(
+              previous.x + STAFF_GLYPHS[previous.glyph].width - 1e-9,
+            );
+            for (const sign of signs.filter((s) => s.noteIndex === head.noteIndex)) {
+              expect(sign.x).toBeGreaterThanOrEqual(
                 previous.x + STAFF_GLYPHS[previous.glyph].width - 1e-9,
               );
-              for (const sign of signs.filter((s) => s.noteIndex === head.noteIndex)) {
-                expect(sign.x).toBeGreaterThanOrEqual(
-                  previous.x + STAFF_GLYPHS[previous.glyph].width - 1e-9,
-                );
-              }
-            });
-          }
+            }
+          });
         }
       }
     }
-    expect(checked).toBeGreaterThan(5);
   });
 });

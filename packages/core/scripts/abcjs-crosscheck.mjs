@@ -7,7 +7,7 @@
  *
  *   mkdir /tmp/abcjs-ref && cd /tmp/abcjs-ref && npm init -y && npm i abcjs
  *   cd <repo>/packages/core
- *   node scripts/abcjs-crosscheck.mjs --abcjs /tmp/abcjs-ref [--count 4000] [--seed 1] [--files ../../abc-music]
+ *   node scripts/abcjs-crosscheck.mjs --abcjs /tmp/abcjs-ref [--count 4000] [--seed 1] [--files <folder of .abc files>]
  *
  * It bundles the parser with the repo's own esbuild, then compares the
  * (pitch, start, duration) of every note -- chords reduced to their top note,

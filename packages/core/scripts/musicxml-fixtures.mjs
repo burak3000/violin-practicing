@@ -3,20 +3,26 @@
  * Builds MusicXML test fixtures from ABC, and cross-checks the MusicXML parser
  * against the ABC parser.
  *
- *   node scripts/musicxml-fixtures.mjs write
+ * Neither the ABC files nor the MusicXML library are kept in this repository: both live in the
+ * owner's iCloud Drive, in `keman/abc-music` and `keman/musicxml-music` (see the root CLAUDE.md).
+ * Every command that needs them looks there by default (Windows: `%USERPROFILE%\iCloudDrive\keman`;
+ * macOS: `~/Library/Mobile Documents/com~apple~CloudDocs/keman`) and takes a flag to read or write
+ * somewhere else; the tests build their own small ABC folder in a temp dir and never touch iCloud.
+ *
+ *   node scripts/musicxml-fixtures.mjs write [--abc <dir>]
  *       Regenerates the fixture pairs in src/musicxml/test-fixtures/ (`<name>.abc` +
- *       `<name>.musicxml`). Run it from packages/core after changing the list below.
+ *       `<name>.musicxml`). Run it from packages/core after changing the list below. Some
+ *       fixtures are cut from real example files, read from --abc (default keman/abc-music).
  *
- *   node scripts/musicxml-fixtures.mjs library
- *       Writes the MusicXML library: one MusicXML file per
- *       tune of every `.abc` file under abc-music/, mirroring its folders (see writeLibrary and the
+ *   node scripts/musicxml-fixtures.mjs library [--abc <dir>] [--out <dir>]
+ *       Writes the MusicXML library: one MusicXML file per tune of every `.abc` file under
+ *       --abc (default keman/abc-music), mirroring its folders (see writeLibrary and the
  *       library's README) and a README.md. Each is read back and compared with the ABC parse before it
- *       is written. The library is NOT kept in the repo: it goes to --out <dir>, by default the owner's
- *       iCloud folder (keman/musicxml-music); the tests use a temp dir.
+ *       is written. The library goes to --out <dir>, by default keman/musicxml-music.
  *
- *   node scripts/musicxml-fixtures.mjs check [--files ../../abc-music]
- *       For every tune of every `.abc` file under --files: parse it with `parseAbc`,
- *       write it as MusicXML, parse that with `parseMusicXml`, and print every
+ *   node scripts/musicxml-fixtures.mjs check [--files <dir>]
+ *       For every tune of every `.abc` file under --files (default keman/abc-music): parse it
+ *       with `parseAbc`, write it as MusicXML, parse that with `parseMusicXml`, and print every
  *       difference (see src/musicxml/test-support/equivalence.ts for what is
  *       compared). Exit status is non-zero if anything differs. Not part of the test
  *       suite (it is slow-ish and reads the whole example library).
@@ -422,19 +428,20 @@ function extractTune(text, wanted) {
   return chunks[wanted].trimEnd() + '\n';
 }
 
+/** Fixtures cut from the example files: [fixture name, path under the ABC folder, tune index]. */
 const FROM_FILES = [
-  ['scale-g-major', 'abc-music/scales/g-major-scale-2-octaves.abc'],
-  ['arpeggio-g-major', 'abc-music/arpeggios/01_g-major-arpeggio.abc'],
-  ['frere-jacques', 'abc-music/frere-jacques.abc'],
-  ['haydn-gypsy-rondo', 'abc-music/haydn-gypsy-rondo.abc'],
-  ['monti-czardas-molto-meno', 'abc-music/monti-czardas.abc', 2],
-  ['monti-czardas-finale', 'abc-music/monti-czardas.abc', 5],
+  ['scale-g-major', 'scales/g-major-scale-2-octaves.abc'],
+  ['arpeggio-g-major', 'arpeggios/01_g-major-arpeggio.abc'],
+  ['frere-jacques', 'frere-jacques.abc'],
+  ['haydn-gypsy-rondo', 'haydn-gypsy-rondo.abc'],
+  ['monti-czardas-molto-meno', 'monti-czardas.abc', 2],
+  ['monti-czardas-finale', 'monti-czardas.abc', 5],
 ];
 
-function fixtureSources() {
+function fixtureSources(abcRoot) {
   const sources = Object.entries(INLINE).map(([name, abc]) => [name, abc]);
   for (const [name, path, tuneIndex] of FROM_FILES) {
-    const text = readFileSync(join(repoRoot, path), 'utf8');
+    const text = readFileSync(join(abcRoot, path), 'utf8');
     sources.push([name, tuneIndex === undefined ? text : extractTune(text, tuneIndex)]);
   }
   return sources;
@@ -469,7 +476,7 @@ function checkTune(label, tune) {
 
 // --- The MusicXML library (kept in iCloud, not in the repo) ------------------------------------------
 
-/** ABC files (paths under abc-music/) that also get a compressed `.mxl` next to their `.musicxml`. */
+/** ABC files (paths under the ABC folder) that also get a compressed `.mxl` next to their `.musicxml`. */
 const ALSO_COMPRESSED = new Set(['little-waltz.abc']);
 
 function slugOf(title) {
@@ -479,14 +486,31 @@ function slugOf(title) {
     .replace(/^-+|-+$/g, '');
 }
 
-/** Where the owner keeps the library (see the repo's CLAUDE.md): iCloud Drive, not this repository. */
-const ICLOUD_LIBRARY = join(
-  homedir(),
-  'Library/Mobile Documents/com~apple~CloudDocs/keman/musicxml-music',
-);
+/**
+ * The owner's `keman` folder in iCloud Drive (see the repo's CLAUDE.md): Windows keeps iCloud Drive at
+ * `~/iCloudDrive`, macOS at `~/Library/Mobile Documents/com~apple~CloudDocs`. Undefined when neither exists.
+ */
+function icloudKemanFolder() {
+  return [
+    join(homedir(), 'iCloudDrive', 'keman'),
+    join(homedir(), 'Library', 'Mobile Documents', 'com~apple~CloudDocs', 'keman'),
+  ].find((folder) => existsSync(folder));
+}
+
+/** A folder inside `keman`, or exit with a message (no silent fallback to the repository or another folder). */
+function icloudFolderOrExit(name, flag) {
+  const keman = icloudKemanFolder();
+  if (!keman) {
+    console.error(
+      `The iCloud Drive "keman" folder was not found (looked in ~/iCloudDrive and ~/Library/Mobile Documents/...). Pass ${flag} <dir>.`,
+    );
+    process.exit(1);
+  }
+  return join(keman, name);
+}
 
 /**
- * Writes one MusicXML file for every tune of every `.abc` file under abc-music/, mirroring its folders, and a
+ * Writes one MusicXML file for every tune of every `.abc` file under `abcRoot`, mirroring its folders, and a
  * README.md listing them. A file with one practicable tune becomes `<same path>.musicxml`; a file with several
  * becomes a folder of the same name holding `NN-<title>.musicxml` (a MusicXML file holds one piece; NN is the
  * tune's 1-based place in the ABC file, a leading "P1-01 " style numbering in the title is dropped from the
@@ -494,10 +518,9 @@ const ICLOUD_LIBRARY = join(
  * is reported and left out (never written approximately). Existing files are overwritten; nothing is deleted.
  *
  * The library is **not kept in this repository**: it goes to `outRoot`, by default the owner's iCloud folder.
- * The tests run this with `--out <temp dir>` to check the generator's output.
+ * The tests run this with `--abc <temp dir> --out <temp dir>` to check the generator's output.
  */
-function writeLibrary(outRoot) {
-  const abcRoot = join(repoRoot, 'abc-music');
+function writeLibrary(abcRoot, outRoot) {
   const skipped = [];
   const rows = [];
   let files = 0;
@@ -603,20 +626,30 @@ are handled. If you have a real export, try it.
 }
 
 const [command, ...rest] = process.argv.slice(2);
+/** The value after `flag`, or undefined when the flag is absent; exits when the flag has no value. */
+function flagValue(flag) {
+  const at = rest.indexOf(flag);
+  if (at < 0) return undefined;
+  if (!rest[at + 1]) {
+    console.error(`${flag} needs a folder.`);
+    process.exit(2);
+  }
+  return resolve(rest[at + 1]);
+}
+
 if (command === 'library') {
-  const outFlag = rest.indexOf('--out');
-  const outRoot = resolve(outFlag >= 0 ? rest[outFlag + 1] : ICLOUD_LIBRARY);
-  if (outFlag < 0 && !existsSync(join(outRoot, '..'))) {
-    console.error(
-      `iCloud folder not found: ${join(outRoot, '..')}. Pass --out <dir> to write elsewhere.`,
-    );
+  const abcRoot = flagValue('--abc') ?? icloudFolderOrExit('abc-music', '--abc');
+  const outRoot = flagValue('--out') ?? icloudFolderOrExit('musicxml-music', '--out');
+  if (!existsSync(abcRoot)) {
+    console.error(`ABC folder not found: ${abcRoot}`);
     process.exit(1);
   }
   mkdirSync(outRoot, { recursive: true });
-  writeLibrary(outRoot);
+  writeLibrary(abcRoot, outRoot);
 } else if (command === 'write') {
+  const abcRoot = flagValue('--abc') ?? icloudFolderOrExit('abc-music', '--abc');
   mkdirSync(fixtureDir, { recursive: true });
-  for (const [name, abc] of fixtureSources()) {
+  for (const [name, abc] of fixtureSources(abcRoot)) {
     const tune = parseAbc(abc).tunes[0];
     writeFileSync(join(fixtureDir, `${name}.abc`), abc);
     writeFileSync(join(fixtureDir, `${name}.musicxml`), toMusicXml(tune));
@@ -624,8 +657,7 @@ if (command === 'library') {
     console.log(`${name}: ${tune.voices[0].notes.length} notes${problem ? `\n${problem}` : ''}`);
   }
 } else if (command === 'check') {
-  const filesFlag = rest.indexOf('--files');
-  const dir = resolve(filesFlag >= 0 ? rest[filesFlag + 1] : join(repoRoot, 'abc-music'));
+  const dir = flagValue('--files') ?? icloudFolderOrExit('abc-music', '--files');
   let tunes = 0;
   let notes = 0;
   const problems = [];
@@ -644,7 +676,7 @@ if (command === 'library') {
   process.exit(problems.length > 0 ? 1 : 0);
 } else {
   console.error(
-    'Usage: node scripts/musicxml-fixtures.mjs write | library [--out <dir>] | check [--files <dir>]',
+    'Usage: node scripts/musicxml-fixtures.mjs write [--abc <dir>] | library [--abc <dir>] [--out <dir>] | check [--files <dir>]',
   );
   process.exit(2);
 }

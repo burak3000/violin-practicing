@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,17 +20,57 @@ import { parseSheetMusic } from '../sheet-music/parse-sheet-music.js';
 import { compareVoices } from './test-support/equivalence.js';
 
 /**
- * The MusicXML library is not kept in the repository (the owner keeps it in iCloud, see the root
- * CLAUDE.md). This test runs the generator (`scripts/musicxml-fixtures.mjs library --out <temp dir>`)
- * and then sends every file it wrote through the single entry point `parseSheetMusic`, exactly as the
- * apps do. Each must: read with no warnings, equal the parse of its source ABC file in `abc-music/`, be
- * practicable, have a play-along plan, and draw every bar. Paths use `fileURLToPath` (not
- * `URL.pathname`, which breaks on Windows).
+ * Neither the ABC example files nor the MusicXML library are kept in the repository (the owner keeps
+ * both in iCloud, see the root CLAUDE.md), and no test reads iCloud. This test builds a small ABC folder
+ * of its own in a temp dir (the checked-in fixture tunes, laid out like the real library: one tune in a
+ * file, a folder of several tunes in one file, a subfolder, and a short waltz that also gets a `.mxl`),
+ * runs the generator over it (`scripts/musicxml-fixtures.mjs library --abc <dir> --out <dir>`) and then
+ * sends every file it wrote through the single entry point `parseSheetMusic`, exactly as the apps do.
+ * Each must: read with no warnings, equal the parse of its source ABC tune, be practicable, have a
+ * play-along plan, and draw every bar. Paths use `fileURLToPath` (not `URL.pathname`, which breaks on
+ * Windows).
  */
 const SCRIPT = fileURLToPath(new URL('../../scripts/musicxml-fixtures.mjs', import.meta.url));
-const EXAMPLES_DIR = mkdtempSync(join(tmpdir(), 'musicxml-library-'));
-execFileSync(process.execPath, [SCRIPT, 'library', '--out', EXAMPLES_DIR], { stdio: 'pipe' });
-const ABC_DIR = fileURLToPath(new URL('../../../../abc-music/', import.meta.url));
+const FIXTURES = fileURLToPath(new URL('./test-fixtures/', import.meta.url));
+const WORK_DIR = mkdtempSync(join(tmpdir(), 'musicxml-library-'));
+const ABC_DIR = join(WORK_DIR, 'abc');
+const EXAMPLES_DIR = join(WORK_DIR, 'musicxml');
+
+const LITTLE_WALTZ = `X:1
+T:Little Waltz
+C:Test fixture
+M:3/4
+L:1/4
+Q:1/4=90
+K:G
+G A B | c2 B | A G F | G3 |]
+`;
+
+function buildAbcFolder(): void {
+  const fixture = (name: string) => readFileSync(join(FIXTURES, name), 'utf8');
+  const put = (relativePath: string, text: string) => {
+    mkdirSync(join(ABC_DIR, relativePath, '..'), { recursive: true });
+    writeFileSync(join(ABC_DIR, relativePath), text);
+  };
+  put('scales/scale-g-major.abc', fixture('scale-g-major.abc'));
+  put('arpeggios/arpeggio-g-major.abc', fixture('arpeggio-g-major.abc'));
+  put('frere-jacques.abc', fixture('frere-jacques.abc'));
+  put('haydn-gypsy-rondo.abc', fixture('haydn-gypsy-rondo.abc'));
+  put('rests-ties-triplets.abc', fixture('rests-ties-triplets.abc'));
+  put('flats-6-8-changes.abc', fixture('flats-6-8-changes.abc'));
+  put('common-time-sixteenths.abc', fixture('common-time-sixteenths.abc'));
+  // Two tunes in one file: the library writes a folder of `NN-<title>.musicxml` for it.
+  put(
+    'monti-czardas.abc',
+    `${fixture('monti-czardas-molto-meno.abc').trimEnd()}\n\n${fixture('monti-czardas-finale.abc')}`,
+  );
+  put('little-waltz.abc', LITTLE_WALTZ);
+}
+
+buildAbcFolder();
+execFileSync(process.execPath, [SCRIPT, 'library', '--abc', ABC_DIR, '--out', EXAMPLES_DIR], {
+  stdio: 'pipe',
+});
 
 function filesUnder(dir: string, extensions: readonly string[]): string[] {
   return (readdirSync(dir, { recursive: true }) as string[])
@@ -49,7 +97,7 @@ function sourceAbcFor(file: string): { path: string; tuneIndex: number } | undef
 const examples = filesUnder(EXAMPLES_DIR, ['.musicxml', '.xml', '.mxl']);
 
 describe('the generated MusicXML library', () => {
-  afterAll(() => rmSync(EXAMPLES_DIR, { recursive: true, force: true }));
+  afterAll(() => rmSync(WORK_DIR, { recursive: true, force: true }));
 
   it('has examples, in both plain and compressed form', () => {
     expect(examples.length).toBeGreaterThanOrEqual(5);
@@ -57,10 +105,10 @@ describe('the generated MusicXML library', () => {
     expect(examples.some((f) => f.endsWith('.mxl'))).toBe(true);
   });
 
-  it('has a MusicXML file for every practicable tune of every ABC file (bar the known exception)', () => {
-    // monti-czardas.abc tune 1 has a tie between a triplet note and a plain note, which MusicXML
-    // cannot write as one exact note value; the writer leaves it out rather than approximate it.
-    const knownMissing = new Set(['monti-czardas/01-czardas-monti-1-largo.musicxml']);
+  it('has a MusicXML file for every practicable tune of every ABC file', () => {
+    // (The real example library has one known exception, which this folder does not contain: tune 1 of
+    // monti-czardas.abc has a tie between a triplet note and a plain note, which MusicXML cannot write
+    // as one exact note value, so the writer leaves it out rather than approximate it.)
     const missing: string[] = [];
     let expected = 0;
     for (const abcFile of filesUnder(ABC_DIR, ['.abc'])) {
@@ -85,8 +133,8 @@ describe('the generated MusicXML library', () => {
         if (!existsSync(join(EXAMPLES_DIR, target))) missing.push(target);
       }
     }
-    expect(expected).toBeGreaterThan(80);
-    expect(missing.filter((m) => !knownMissing.has(m))).toEqual([]);
+    expect(expected).toBe(10);
+    expect(missing).toEqual([]);
   });
 
   it('has a README that says no file came from a real editor', () => {
